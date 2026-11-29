@@ -1,9 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+
+const ibmPlexMono = IBM_Plex_Mono({
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 const DESCRIPTION =
-  "A list of neural networks whose weights and programs are stored fully on Ethereum mainnet. Each entry has a contract address and a live check that anyone can run.";
+  "Neural networks whose learned weights and code live permanently on Ethereum, the world computer. Each entry includes a contract address and a live check you can run in your browser.";
 
 const SITE_NAME = "listofaimodelsthatarefullyonchain.com";
 
@@ -18,16 +26,25 @@ export const metadata: Metadata = {
     ...(SITE_URL ? { url: SITE_URL } : {}),
     siteName: SITE_NAME,
     type: "website",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "listofaimodelsthatarefullyonchain.com: Onchain Neural Network Registry",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: SITE_NAME,
     description: DESCRIPTION,
+    images: ["/og.png"],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0c0c",
+  themeColor: "#0a0a0a",
   colorScheme: "dark",
 };
 
@@ -37,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={ibmPlexMono.variable}>
       <body>
         <a className="skip-link" href="#content">
           SKIP TO CONTENT

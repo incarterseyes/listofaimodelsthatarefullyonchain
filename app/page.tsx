@@ -11,57 +11,44 @@ const REPO =
 const TERMS: [string, string][] = [
   [
     "CALL",
-    "A request that asks a contract to run one of its functions. The calls on this page only read a result. They change nothing on Ethereum.",
+    "A read-only request that asks a contract to run a function and return an answer. Nothing on Ethereum is changed or spent.",
   ],
   [
     "BLOCK",
-    "Ethereum adds data in numbered groups called blocks. A live check reads every answer at the same block.",
+    "A numbered batch of updates added to Ethereum together, like a new page in a shared ledger. Live checks read every server at the same block so their answers match.",
   ],
   [
     "BYTE",
-    "One unit of computer data. This page shows returned bytes as hexadecimal text, two characters for each byte.",
+    "A basic unit of digital data: eight bits, enough for one number from 0 to 255. Raw results display each byte as two hexadecimal characters (0–9 and a–f).",
   ],
-  ["CONTRACT STORAGE", "The data area that belongs to one contract."],
+  [
+    "CONTRACT STORAGE",
+    "A contract's own permanent notebook on Ethereum, where it saves values that any program or reader can inspect.",
+  ],
   [
     "DATA CONTRACT",
-    "A contract that only holds data, such as weights. Other contracts and programs read from it.",
+    "A contract published purely as a permanent vault for data, such as a model's weights, so other contracts or your browser can read it later.",
   ],
   [
     "BYTECODE",
-    "The program code of a contract, in the form that Ethereum runs.",
+    "A contract's program translated into the compact machine instructions that Ethereum actually runs.",
   ],
   [
     "DERIVED AT READ TIME",
-    "The model calculates its weights each time it runs. Ethereum does not store them.",
+    "Weights calculated fresh from live onchain activity each time the model runs, rather than saved in advance. Given the same block, the calculation always produces the same weights.",
   ],
   [
     "NFT",
-    "A unique token on Ethereum. Each token has a token ID. To mint a token is to create it. To burn a token is to destroy it.",
+    "A unique digital token tracked by an Ethereum contract under its own token ID. Minting creates a token; burning permanently destroys it.",
   ],
   [
     "SEED",
-    "A number that a model starts from. The same seed always gives the same output.",
+    "A starting number fed into a model to steer what it generates. The same seed always produces the exact same output.",
   ],
 ];
 
-function Divider() {
-  return (
-    <span className="divider" aria-hidden="true">
-      {"═".repeat(400)}
-    </span>
-  );
-}
-
 export default function Page() {
   const models = loadModels();
-
-  const census = models.map((model) => [
-    <a href={`#${model.slug}`} key={model.slug}>
-      {model.title}
-    </a>,
-    model.author,
-    String(model.year),
-  ]);
 
   return (
     <div className="shell">
@@ -74,79 +61,95 @@ export default function Page() {
       </header>
 
       <main id="content">
-        <p className="text">
-          This site lists neural networks that are stored fully on Ethereum
-          mainnet. A neural network is a program that learns from examples,
-          and this page also calls it a model. The numbers that it learns are
-          its weights. Ethereum is a public network of computers that all keep
-          the same copy of shared programs and data. Mainnet is the main
-          Ethereum network, not a test network.
-        </p>
-        <p className="text">
-          For each model, Ethereum stores both the weights and the program that
-          uses them. Data and programs that Ethereum stores are
-          &ldquo;onchain&rdquo;, and everything else is
-          &ldquo;offchain&rdquo;. A program stored on Ethereum is a contract,
-          and each contract has an address. Each entry gives a contract address
-          and a live check that you can run from this page.
-        </p>
+        <section className="hero" aria-label="Registry overview">
+          <p className="hero-lead">
+            A neural network learns from examples, distilling what it knows into
+            numbers called weights. Every model here keeps both its weights and
+            its code on Ethereum mainnet (the world computer, a public network
+            of machines sharing one unchangeable record), with no outside
+            servers or file hosts. Each is a contract, a program fixed at a
+            public address. Open any entry to run a live check from your browser
+            and watch it answer.
+          </p>
+          <div className="telemetry-strip">
+            <p className="telemetry-stats">
+              <span>{models.length} MODELS</span>
+              <span className="sep" aria-hidden="true">
+                ·
+              </span>
+              <span>ETHEREUM MAINNET</span>
+            </p>
+            <a className="telemetry-jump" href="#method">
+              ↓ METHOD &amp; TERMS
+            </a>
+          </div>
+        </section>
 
-        <Divider />
+        <hr className="rule" />
 
-        <div className="window">
-          <Card title="MODELS">
+        <section className="catalog" aria-label="Model entries">
+          <EntryHashController />
+          <div className="catalog-head" aria-hidden="true">
+            <span />
+            <span>#</span>
+            <span>MODEL</span>
+            <span>AUTHOR</span>
+            <span className="col-year">YEAR</span>
+          </div>
+          {models.map((model, index) => (
+            <EntryAccordion
+              key={model.slug}
+              entry={model}
+              index={index + 1}
+              defaultOpen={index === models.length - 1}
+            />
+          ))}
+          <p className="catalog-footnote">
+            Live checks ask several independent public Ethereum servers directly
+            from your browser, passing only when at least two agree on the exact
+            block, contract code, and answer.
+          </p>
+        </section>
+
+        <hr className="rule" />
+
+        <div className="footer-cards">
+          <Card title="METHOD" id="method">
+            <p className="text">
+              A model qualifies only when Ethereum mainnet holds both its
+              learned weights and the code that runs it, never external file
+              networks, outside servers, or offchain computers that run the
+              network elsewhere and post only a proof of the answer. Each entry
+              states where the computation actually happens: inside Ethereum
+              itself, or inside your browser using code and data read straight
+              from Ethereum.
+            </p>
+            <p className="text">
+              Before each update goes live, automated checks verify every
+              entry&apos;s fields, links, and expected output size, then send
+              its registered call to several independent public Ethereum
+              servers. A check passes only when at least two servers return the
+              same contract code and the exact same bytes at the same block.
+              Automation proves that anyone can repeat the call; it cannot
+              verify what the code means, so a human reviewer also inspects the
+              source code and project evidence. To add or correct an entry, open
+              a{" "}
+              <a href={REPO} target="_blank" rel="noopener noreferrer">
+                pull request on GitHub
+              </a>
+              .
+            </p>
+          </Card>
+
+          <Card title="TERMS" id="terms">
             <SimpleTable
-              caption="Models on this list"
-              header={["MODEL", "AUTHOR", "YEAR"]}
-              rows={census}
+              caption="Terms used on this page"
+              rows={TERMS}
               firstColumnHeader
+              wrap
             />
           </Card>
         </div>
-
-        <p className="text dim">
-          A model does not qualify if its weights or its program are stored
-          offchain. A model also does not qualify if it runs on another
-          computer and sends Ethereum only a proof of the result. Each entry
-          says where the model runs: inside Ethereum, or in your browser.
-        </p>
-
-        <Divider />
-
-        <section aria-label="Model entries">
-          <EntryHashController />
-          {models.map((model) => (
-            <EntryAccordion key={model.slug} entry={model} />
-          ))}
-        </section>
-
-        <Divider />
-
-        <Card title="METHOD">
-          <p className="text dim">
-            Before this site is published, software checks each entry file.
-            Each file must have the required fields, the correct file name,
-            valid links, and a declared result size. A live check then sends
-            the entry&apos;s call to several public Ethereum servers. At least
-            two servers must return the same contract code and the same call
-            result at the same block. These checks prove that anyone can repeat
-            the call and get the same result. They do not prove that the
-            contract code is the neural network that the entry describes. A
-            person also reviews the source code and the project evidence. To
-            correct or add an entry, open a{" "}
-            <a href={REPO}>pull request</a> on GitHub.
-          </p>
-        </Card>
-
-        <Card title="TERMS">
-          <SimpleTable
-            caption="Terms used on this page"
-            header={["TERM", "MEANING"]}
-            rows={TERMS}
-            firstColumnHeader
-            wrap
-          />
-        </Card>
       </main>
     </div>
   );

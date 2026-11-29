@@ -16,7 +16,9 @@ type UiState =
 export function CallContractButton({ target }: { target: CallTarget }) {
   const [state, setState] = useState<UiState>({ phase: "idle" });
   const [expanded, setExpanded] = useState(false);
-  const [inputValue, setInputValue] = useState(target.call.input?.example ?? "");
+  const [inputValue, setInputValue] = useState(
+    target.call.input?.example ?? "",
+  );
   const [inputError, setInputError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const input = target.call.input;
@@ -57,27 +59,45 @@ export function CallContractButton({ target }: { target: CallTarget }) {
     }
   }
 
-  let line: React.ReactNode =
-    "The live check asks several public Ethereum servers for the contract code and for the result of one call. At least two servers must answer, and their answers must match.";
-  let className = "text out";
-  let rawResult: Extract<CallResult, { status: "returned" | "invalid-output" }> | null = null;
+  let statusClassName = "call-status call-status-pending";
+  let statusMessage: string | null = null;
+  let rawResult: Extract<
+    CallResult,
+    { status: "returned" | "invalid-output" }
+  > | null = null;
   let observations: string[] | null = null;
 
   if (state.phase === "calling") {
-    line = "asking public Ethereum servers…";
+    statusMessage = "asking public Ethereum servers…";
   } else if (state.phase === "done") {
     const result = state.result;
     const described = describeResult(result);
-    className = described.ok ? "text out out-returned" : "text out out-fail";
-    line = described.message;
+    statusMessage = described.message;
     observations = described.details ?? null;
+
+    if (described.ok) {
+      statusClassName = "call-status call-status-passed";
+    } else if (result.status === "unconfirmed") {
+      statusClassName = "call-status call-status-warn";
+    } else {
+      statusClassName = "call-status call-status-failed";
+    }
+
     if (result.status === "returned" || result.status === "invalid-output") {
       rawResult = result;
     }
   }
 
   return (
-    <form onSubmit={(event) => { event.preventDefault(); void run(); }} noValidate>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void run();
+      }}
+      noValidate
+    >
+      <p className="call-note">{target.call.note}</p>
+
       {input && (
         <div className="call-input">
           <label htmlFor={inputId}>{input.label}</label>
@@ -86,7 +106,9 @@ export function CallContractButton({ target }: { target: CallTarget }) {
             id={inputId}
             name="model-input"
             type="text"
-            inputMode={input.kind === "uint" && !input.allowHex ? "numeric" : "text"}
+            inputMode={
+              input.kind === "uint" && !input.allowHex ? "numeric" : "text"
+            }
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
@@ -97,83 +119,109 @@ export function CallContractButton({ target }: { target: CallTarget }) {
             aria-invalid={Boolean(inputError)}
             onChange={(event) => updateInput(event.target.value)}
           />
-          <p className="text dim input-hint" id={`${inputId}-hint`}>{input.hint}</p>
-          {inputError && <p className="text input-error" id={`${inputId}-error`} role="alert">{inputError}</p>}
+          <p className="input-hint" id={`${inputId}-hint`}>
+            {input.hint}
+          </p>
+          {inputError && (
+            <p className="input-error" id={`${inputId}-error`} role="alert">
+              {inputError}
+            </p>
+          )}
         </div>
       )}
-      <div className="row-between call-actions">
-        <button className="action" type="submit" disabled={state.phase === "calling"} aria-controls={outputId}>
-          <span className="action-marker" aria-hidden="true">↵</span>
-          <span className="action-label">{state.phase === "calling" ? "CHECKING…" : "RUN CHECK"}</span>
+
+      <div className="call-actions">
+        <button
+          className="action-primary"
+          type="submit"
+          disabled={state.phase === "calling"}
+          aria-controls={outputId}
+        >
+          <span aria-hidden="true">↵</span>
+          <span>{state.phase === "calling" ? "CHECKING…" : "RUN CHECK"}</span>
         </button>
         {input && (
-          <button className="action example-action" type="button" disabled={state.phase === "calling"}
-            onClick={() => { updateInput(input.example); inputRef.current?.focus(); }}>
+          <button
+            className="action-secondary"
+            type="button"
+            disabled={state.phase === "calling"}
+            onClick={() => {
+              updateInput(input.example);
+              inputRef.current?.focus();
+            }}
+          >
             USE EXAMPLE
           </button>
         )}
       </div>
-      <p
-        className={className}
+
+      <div
+        className="status-region"
         id={outputId}
         role="status"
         aria-live="polite"
         aria-atomic="true"
         aria-busy={state.phase === "calling"}
       >
-        {line}
-      </p>
-      {rawResult && (() => {
-        const isLong = rawResult.bytes.length > TRUNCATE_AT;
-        const visibleBytes =
-          expanded || !isLong
-            ? rawResult.bytes
-            : `${rawResult.bytes.slice(0, TRUNCATE_AT)}…`;
-        const hiddenBytes = Math.max(
-          0,
-          (rawResult.bytes.length - TRUNCATE_AT) / 2,
-        );
+        {statusMessage && <p className={statusClassName}>{statusMessage}</p>}
+      </div>
 
-        return (
-          <p className={rawResult.status === "returned" ? "text out raw-result" : "text out"}>
-            <span className="sr-only">Returned bytes: </span>
-            <span id={bytesId}>{visibleBytes}</span>
-            {isLong && (
-              <>
-                {" "}
-                <button
-                  className="action result-toggle"
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls={bytesId}
-                  aria-label={
-                    expanded
-                      ? "Collapse returned bytes"
-                      : `Show all ${rawResult.byteLength} returned bytes`
-                  }
-                  onClick={() => setExpanded((current) => !current)}
-                >
-                  [{expanded ? "collapse" : `+${hiddenBytes} bytes`}]
-                </button>
-              </>
-            )}
-          </p>
-        );
-      })()}
       {rawResult?.status === "returned" && target.preview && (
         <OutputPreview spec={target.preview} bytes={rawResult.bytes} />
       )}
+
+      {rawResult &&
+        (() => {
+          const isLong = rawResult.bytes.length > TRUNCATE_AT;
+          const visibleBytes =
+            expanded || !isLong
+              ? rawResult.bytes
+              : `${rawResult.bytes.slice(0, TRUNCATE_AT)}…`;
+          const hiddenBytes = Math.max(
+            0,
+            (rawResult.bytes.length - TRUNCATE_AT) / 2,
+          );
+
+          return (
+            <p
+              className={
+                rawResult.status === "returned"
+                  ? "raw-bytes-line is-returned"
+                  : "raw-bytes-line"
+              }
+            >
+              <span className="sr-only">Returned bytes: </span>
+              <span id={bytesId}>{visibleBytes}</span>
+              {isLong && (
+                <>
+                  {" "}
+                  <button
+                    className="raw-bytes-toggle"
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={bytesId}
+                    aria-label={
+                      expanded
+                        ? "Collapse returned bytes"
+                        : `Show all ${rawResult.byteLength} returned bytes`
+                    }
+                    onClick={() => setExpanded((current) => !current)}
+                  >
+                    [{expanded ? "collapse" : `+${hiddenBytes} bytes`}]
+                  </button>
+                </>
+              )}
+            </p>
+          );
+        })()}
+
       {observations && (
-        <ul className="text dim rpc-observations">
-          {observations.map((observation) => (
-            <li key={observation}>{observation}</li>
+        <ul className="rpc-observations">
+          {observations.map((observation, index) => (
+            <li key={`${index}-${observation}`}>{observation}</li>
           ))}
         </ul>
       )}
-      <p className="text dim">{target.call.note}</p>
-      <p className="text dim rpc-notice">
-        Requests go from your browser to public third-party Ethereum servers.
-      </p>
     </form>
   );
 }

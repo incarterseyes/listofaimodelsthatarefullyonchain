@@ -6,21 +6,33 @@
   "month": 3,
   "address": "0x000000A35301Fa5784E820F489003FfcfFdc69a6",
   "facts": [
-    ["TYPE", "image generator (conditional VAE-GAN, cVAE-GAN)"],
-    ["SIZE", "297,859 parameters, quantized to uint8"],
-    ["STORAGE", "data contracts: gzip-compressed parts in 24 locked contracts, 422,292 bytes total"],
-    ["OUTPUT", "one 64×64 RGB eye image per token, drawn in the browser"]
+    [
+      "TYPE",
+      "image generator (conditional VAE-GAN, cVAE-GAN)"
+    ],
+    [
+      "SIZE",
+      "297,859 parameters, quantized to uint8"
+    ],
+    [
+      "STORAGE",
+      "data contracts: gzip-compressed parts in 24 locked contracts, 422,292 bytes total"
+    ],
+    [
+      "OUTPUT",
+      "one 64×64 RGB eye image per token, drawn in the browser"
+    ]
   ],
-  "description": "I. draws 64×64 pictures of eyes with human expressions. A small image generator, a type of neural network called a cVAE-GAN, makes each picture. Ethereum stores the full program in 24 data contracts that nobody can change. The program includes the code that runs the model and the compressed weights. On the project site, your browser reads the program from Ethereum and runs it. Apart from Ethereum, it needs no server and no outside code library.",
+  "description": "I. paints 64×64 portraits of expressive human eyes using a compact image-generating neural network. Ethereum holds the entire self-contained program, including both the code that runs the network and its compressed weights, split across 24 permanent data contracts that nobody can alter. On the project site, your browser reads all 24 parts straight from Ethereum and runs the model locally, with no outside server or external code library.",
   "call": {
     "calldata": "0x8c3c9cdd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005",
     "expectedReturnBytes": 9952,
-    "note": "projectScriptByIndex(0, part) reads one part of the onchain program. Parts 5–18 contain the compressed model weights.",
+    "note": "projectScriptByIndex(0, part) fetches one of the 24 stored program parts from Ethereum. Parts 5 through 18 hold the compressed model weights.",
     "input": {
       "kind": "uint",
       "label": "PROGRAM PART",
       "example": "5",
-      "hint": "Choose a part from 0 to 23. The live check shows program text. It does not draw an eye.",
+      "hint": "Choose a part from 0 to 23. This live check returns the raw program text stored on Ethereum; it does not draw an eye.",
       "word": 1,
       "max": "23"
     },
@@ -28,11 +40,20 @@
   },
   "preview": {
     "kind": "text",
-    "note": "This is one part of the stored program. On the project site, your browser runs the full program to draw the artwork."
+    "note": "One of the 24 program parts stored on Ethereum. On the project site, your browser joins all 24 parts to draw the eye."
   },
   "links": [
-    { "label": "SITE", "url": "https://www.artblocks.io/collection/i.-by-ryley-o.eth" },
-    { "label": "ABOUT", "url": "https://ryley-o.com/i/" },
-    { "label": "CONTRACT", "url": "https://evm.now/address/0x000000A35301Fa5784E820F489003FfcfFdc69a6" }
+    {
+      "label": "SITE",
+      "url": "https://www.artblocks.io/collection/i.-by-ryley-o.eth"
+    },
+    {
+      "label": "ABOUT",
+      "url": "https://ryley-o.com/i/"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x000000A35301Fa5784E820F489003FfcfFdc69a6"
+    }
   ]
 }

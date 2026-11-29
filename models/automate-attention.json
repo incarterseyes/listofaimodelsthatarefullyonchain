@@ -6,21 +6,33 @@
   "month": 4,
   "address": "0x5F8E7D750E75b44747C058A204D8DEa0D18fA5d3",
   "facts": [
-    ["TYPE", "5-layer transformer language model (Llama-style)"],
-    ["SIZE", "dimension 48, hidden size 128, 8 attention heads, 2,048-token vocabulary"],
-    ["STORAGE", "data contracts; int8 quantized"],
-    ["OUTPUT", "one aphorism per NFT, drawn as an SVG image inside Ethereum"]
+    [
+      "TYPE",
+      "5-layer transformer language model (Llama-style)"
+    ],
+    [
+      "SIZE",
+      "dimension 48, hidden size 128, 8 attention heads, 2,048-token vocabulary"
+    ],
+    [
+      "STORAGE",
+      "data contracts; int8 quantized"
+    ],
+    [
+      "OUTPUT",
+      "one aphorism per NFT, drawn as an SVG image inside Ethereum"
+    ]
   ],
-  "description": "This contract is a complete language model that runs inside Ethereum. A language model predicts the next token, which is a word or a part of a word. This model uses the transformer design. Data contracts on Ethereum store its weights. A companion NFT contract calls the model to write one permanent aphorism, a short saying, for each NFT. The model also draws the text as an SVG image inside Ethereum. The address on this page is the language model itself.",
+  "description": "Automate Attention is a complete five-layer language model, built on the same transformer design behind modern text AI, that runs entirely inside Ethereum. Its weights are stored as compact numbers in onchain data contracts. A companion NFT contract calls this model to write a permanent short aphorism for each NFT and draw the text as an SVG image inside Ethereum. The address here is the language model contract itself.",
   "call": {
     "calldata": "0xdf6ef8a2000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
     "expectedReturnBytes": 65600,
-    "note": "logits(tokens) runs the model on your token IDs. It returns one score for each of the 2,048 tokens in the vocabulary.",
+    "note": "logits(tokens) runs the language model inside Ethereum on your input tokens and scores all 2,048 word-pieces in its vocabulary for what should come next.",
     "input": {
       "kind": "uint-array",
       "label": "VOCABULARY TOKEN IDS",
       "example": "1",
-      "hint": "Enter token IDs from 0 to 2047, separated by spaces or commas. A token is a word or a part of a word, and each token has an ID. You can enter up to 512 IDs. Public Ethereum servers can refuse a long input because it needs too much computation.",
+      "hint": "Enter up to 512 token IDs from 0 to 2047, separated by spaces or commas. Each ID stands for a word or word-piece. Very long inputs may be turned away by public Ethereum servers for requiring too much computation.",
       "maxValue": 2047,
       "maxItems": 512
     }
@@ -28,10 +40,16 @@
   "preview": {
     "kind": "logits",
     "topK": 5,
-    "note": "These tokens have the highest scores, so the model rates them as the most likely next tokens. The vocabulary that turns token IDs into text is stored offchain."
+    "note": "The five token IDs the model rated most likely to come next. The dictionary that translates each token ID back into readable text is stored offchain."
   },
   "links": [
-    { "label": "SITE", "url": "https://attention.diid.art" },
-    { "label": "CONTRACT", "url": "https://evm.now/address/0x5F8E7D750E75b44747C058A204D8DEa0D18fA5d3" }
+    {
+      "label": "SITE",
+      "url": "https://attention.diid.art"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x5F8E7D750E75b44747C058A204D8DEa0D18fA5d3"
+    }
   ]
 }

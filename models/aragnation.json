@@ -6,21 +6,33 @@
   "month": 2,
   "address": "0x99a9B7c1116f9ceEB1652de04d5969CcE509B069",
   "facts": [
-    ["TYPE", "network that maps a position to a color (coordinate MLP, CPPN); layers 5-32-32-32-32-32-32-3, ReLU"],
-    ["SIZE", "5,571 parameters (5,376 weights and 195 biases)"],
-    ["STORAGE", "data contracts: plain numbers in 7 locked program parts on the Art Blocks core contract"],
-    ["OUTPUT", "an RGB color for each (x, y) position; some works use palette colors instead"]
+    [
+      "TYPE",
+      "network that maps a position to a color (coordinate MLP, CPPN); layers 5-32-32-32-32-32-32-3, ReLU"
+    ],
+    [
+      "SIZE",
+      "5,571 parameters (5,376 weights and 195 biases)"
+    ],
+    [
+      "STORAGE",
+      "data contracts: plain numbers in 7 locked program parts on the Art Blocks core contract"
+    ],
+    [
+      "OUTPUT",
+      "an RGB color for each (x, y) position; some works use palette colors instead"
+    ]
   ],
-  "description": "Aragnation draws abstract pictures with a watercolor look. A small neural network learned to give a color to each (x, y) position in a picture. Its weights are plain numbers inside the project's program. Ethereum stores the program in seven parts that nobody can change. On the project site, your browser reads the program from Ethereum and runs it. Some works use color palettes instead of the network.",
+  "description": "Aragnation paints abstract compositions with a soft watercolor feel. For every (x, y) spot on the canvas, a small neural network chooses a color, with its learned weights written as plain numbers directly inside the project's program. Ethereum stores that program permanently across seven unchangeable parts. On the project site, your browser fetches all seven parts from Ethereum and runs the network locally. Some works use color palettes instead of the neural network.",
   "call": {
     "calldata": "0x8c3c9cdd00000000000000000000000000000000000000000000000000000000000001910000000000000000000000000000000000000000000000000000000000000003",
     "expectedReturnBytes": 10304,
-    "note": "projectScriptByIndex(401, part) reads one part of the onchain program. Part 3 contains the model weights.",
+    "note": "projectScriptByIndex(401, part) fetches one of the seven stored program parts from Ethereum. Part 3 holds the model's weights.",
     "input": {
       "kind": "uint",
       "label": "PROGRAM PART",
       "example": "3",
-      "hint": "Choose a part from 0 to 6. The live check shows program text. It does not draw an artwork.",
+      "hint": "Choose a part from 0 to 6. This live check returns the raw program text stored on Ethereum; it does not draw an artwork.",
       "word": 1,
       "max": "6"
     },
@@ -28,11 +40,20 @@
   },
   "preview": {
     "kind": "text",
-    "note": "This is one part of the stored program. On the project site, your browser runs the full program to draw the artwork."
+    "note": "One of the seven program parts stored on Ethereum. On the project site, your browser joins all seven parts to draw the artwork."
   },
   "links": [
-    { "label": "SITE", "url": "https://www.artblocks.io/collections/presents/projects/0x99a9b7c1116f9ceeb1652de04d5969cce509b069/401" },
-    { "label": "ABOUT", "url": "https://aragnation.github.io/" },
-    { "label": "CONTRACT", "url": "https://evm.now/address/0x99a9B7c1116f9ceEB1652de04d5969CcE509B069" }
+    {
+      "label": "SITE",
+      "url": "https://www.artblocks.io/collections/presents/projects/0x99a9b7c1116f9ceeb1652de04d5969cce509b069/401"
+    },
+    {
+      "label": "ABOUT",
+      "url": "https://aragnation.github.io/"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x99a9B7c1116f9ceEB1652de04d5969CcE509B069"
+    }
   ]
 }

@@ -6,16 +6,28 @@
   "month": 4,
   "address": "0xbDF5A7F5e5AE18eE580139297C63a89fc1d18B5f",
   "facts": [
-    ["TYPE", "compressed decoder network"],
-    ["SIZE", "32 input numbers (latent) and 4 convolution layers; one network in each of 256 contracts"],
-    ["STORAGE", "each contract's own bytecode; int8, Huffman-compressed"],
-    ["OUTPUT", "32×32 grayscale image, 1,024 bytes"]
+    [
+      "TYPE",
+      "compressed decoder network"
+    ],
+    [
+      "SIZE",
+      "32 input numbers (latent) and 4 convolution layers; one network in each of 256 contracts"
+    ],
+    [
+      "STORAGE",
+      "each contract's own bytecode; int8, Huffman-compressed"
+    ],
+    [
+      "OUTPUT",
+      "32×32 grayscale image, 1,024 bytes"
+    ]
   ],
-  "description": "This work is 256 contracts on Ethereum. Each contract holds one seed and one compressed neural network in its own code. A call to the contract runs the network inside Ethereum and returns a 32×32 grayscale image of 1,024 bytes. The contract computes the image during the call and stores no image. The address on this page is one of the 256 contracts. Another contract, called a factory, created all 256.",
+  "description": "Artificial After All is a family of 256 contracts created by a single factory contract on Ethereum. Each one packs a starting seed and a tightly compressed image-generating neural network straight into its own bytecode. Calling a contract runs that network inside Ethereum and builds a 32×32 grayscale image from scratch, with no pixels stored anywhere. The address on this page points to one of those 256 contracts.",
   "call": {
     "calldata": "0xcb95aabc",
     "expectedReturnBytes": 1088,
-    "note": "artificial() runs the network and returns a 32×32 image as 1,024 pixel bytes. The raw result has 1,088 bytes, because the Ethereum result format adds 64 bytes before the pixels."
+    "note": "artificial() runs the network inside Ethereum and returns 1,024 grayscale pixels (1,088 bytes total, including 64 bytes of standard Ethereum formatting)."
   },
   "preview": {
     "kind": "grayscale-image",
@@ -23,7 +35,13 @@
     "height": 32
   },
   "links": [
-    { "label": "SITE", "url": "https://artificial.han.io" },
-    { "label": "CONTRACT", "url": "https://evm.now/address/0xbDF5A7F5e5AE18eE580139297C63a89fc1d18B5f" }
+    {
+      "label": "SITE",
+      "url": "https://artificial.han.io"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0xbDF5A7F5e5AE18eE580139297C63a89fc1d18B5f"
+    }
   ]
 }

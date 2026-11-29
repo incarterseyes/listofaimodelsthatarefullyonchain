@@ -1,41 +1,69 @@
+import type { ReactNode } from "react";
 import type { ModelEntry } from "@/lib/types";
-import { Card } from "./Card";
 import { SimpleTable } from "./SimpleTable";
 import { CallContractButton } from "./CallContractButton";
 
-export function EntryAccordion({ entry }: { entry: ModelEntry }) {
-  const meta: [string, string][] = [
+export function EntryAccordion({
+  entry,
+  index,
+  defaultOpen = false,
+}: {
+  entry: ModelEntry;
+  index: number;
+  defaultOpen?: boolean;
+}) {
+  const meta: [string, ReactNode][] = [
     ...entry.facts,
-    ["ADDRESS", entry.address],
+    [
+      "ADDRESS",
+      <span key="address" className="mono-break">
+        {entry.address}
+      </span>,
+    ],
     ["YEAR", String(entry.year)],
   ];
 
   return (
-    <details className="accordion" id={entry.slug}>
+    <details className="accordion" id={entry.slug} open={defaultOpen}>
       <summary className="accordion-summary">
         <span className="accordion-glyph" aria-hidden="true" />
+        <span className="entry-index">{String(index).padStart(2, "0")}</span>
         <h2 className="entry-title">{entry.title}</h2>
+        <span className="entry-author">{entry.author}</span>
+        <span className="entry-year">{entry.year}</span>
       </summary>
       <div className="accordion-body">
-        <div className="window">
-          <Card title={entry.author.toUpperCase()} headingLevel={3}>
-            <SimpleTable
-              caption={`${entry.title} facts`}
-              header={["FIELD", "VALUE"]}
-              rows={meta}
-              firstColumnHeader
-            />
-            <p className="text">{entry.description}</p>
-            <p className="text dim evidence-links">
-              {entry.links.map((link, index) => (
-                <span key={link.url}>
-                  {index > 0 && " · "}
-                  <a href={link.url}>{link.label}</a>
+        <div className="entry-panel">
+          <SimpleTable
+            caption={`${entry.title} facts`}
+            rows={meta}
+            firstColumnHeader
+            wrap
+          />
+          <p className="entry-description">{entry.description}</p>
+          <div className="entry-links" aria-label={`${entry.title} links`}>
+            {entry.links.map((link) => (
+              <a
+                key={link.url}
+                className="entry-link"
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{link.label}</span>
+                <span className="link-arrow" aria-hidden="true">
+                  ↗
                 </span>
-              ))}
-            </p>
-          </Card>
-          <Card title="LIVE CHECK" headingLevel={3}>
+              </a>
+            ))}
+          </div>
+          <div className="live-check-section">
+            <div className="live-check-header">
+              <h3 className="section-kicker">LIVE CHECK</h3>
+              <span className="live-check-meta">
+                PUBLIC ETHEREUM SERVERS · MAINNET
+              </span>
+            </div>
             <CallContractButton
               target={{
                 slug: entry.slug,
@@ -44,7 +72,7 @@ export function EntryAccordion({ entry }: { entry: ModelEntry }) {
                 preview: entry.preview,
               }}
             />
-          </Card>
+          </div>
         </div>
       </div>
     </details>

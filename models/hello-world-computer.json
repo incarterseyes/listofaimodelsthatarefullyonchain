@@ -6,22 +6,37 @@
   "month": 6,
   "address": "0x6901afceb66564a9b6E7193561fB78F0878b5906",
   "facts": [
-    ["TYPE", "single-layer perceptron"],
-    ["SIZE", "1,024 weights (hashed text n-grams)"],
-    ["STORAGE", "contract storage; int32 packed in uint256[128]"],
-    ["TRAINING", "learns inside Ethereum: weights start at zero and update when each question settles"],
-    ["OUTPUT", "a yes/no label with a confidence value"]
+    [
+      "TYPE",
+      "single-layer perceptron"
+    ],
+    [
+      "SIZE",
+      "1,024 weights (hashed text n-grams)"
+    ],
+    [
+      "STORAGE",
+      "contract storage; int32 packed in uint256[128]"
+    ],
+    [
+      "TRAINING",
+      "learns inside Ethereum: weights start at zero and update when each question settles"
+    ],
+    [
+      "OUTPUT",
+      "a yes/no label with a confidence value"
+    ]
   ],
-  "description": "This contract holds a perceptron, the simplest type of neural network. The contract stores the weights, trains them, and answers questions. You send it a short text of up to 64 bytes. It returns a yes/no label and a confidence value. All weights started at zero. Anyone can pay a fee to post a yes/no question. Each settled question updates the weights inside the contract.",
+  "description": "Hello World Computer stores, trains, and runs a perceptron, the simplest form of neural network, completely inside Ethereum. Its 1,024 weights live in contract storage and all started at zero. Send the contract a short phrase of up to 64 characters and it answers with a yes/no judgment and a confidence score. Anyone can pay a fee to pose a yes/no question; whenever a question settles, the contract updates its weights onchain and learns from the result.",
   "call": {
     "calldata": "0x189bf94f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000b68656c6c6f20776f726c64000000000000000000000000000000000000000000",
     "expectedReturnBytes": 64,
-    "note": "ask(text) runs the model on your text and returns a label and a confidence value.",
+    "note": "ask(text) runs the neural network inside Ethereum on your phrase and returns a yes/no label alongside a confidence score.",
     "input": {
       "kind": "text",
       "label": "TEXT",
       "example": "hello world",
-      "hint": "Use only lowercase letters a–z and spaces. You can enter up to 8 words and 64 bytes. With these letters, 64 bytes is 64 characters.",
+      "hint": "Use lowercase letters a–z and spaces only, up to 8 words and 64 characters (one byte per character here).",
       "maxBytes": 64,
       "maxWords": 8,
       "pattern": "^(?=.*[a-z])[a-z ]+$",
@@ -31,12 +46,24 @@
   "preview": {
     "kind": "fields",
     "fields": [
-      { "label": "LABEL", "type": "uint8" },
-      { "label": "CONFIDENCE", "type": "int256" }
+      {
+        "label": "LABEL",
+        "type": "uint8"
+      },
+      {
+        "label": "CONFIDENCE",
+        "type": "int256"
+      }
     ]
   },
   "links": [
-    { "label": "SITE", "url": "https://helloworldcomputer.ai" },
-    { "label": "CONTRACT", "url": "https://evm.now/address/0x6901afceb66564a9b6e7193561fb78f0878b5906" }
+    {
+      "label": "SITE",
+      "url": "https://helloworldcomputer.ai"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x6901afceb66564a9b6E7193561fB78F0878b5906"
+    }
   ]
 }

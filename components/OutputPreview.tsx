@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { decodePreview, type DecodedPreview } from "@/lib/preview";
 import type { OutputPreview as OutputPreviewSpec } from "@/lib/types";
 import { SimpleTable } from "./SimpleTable";
+
+const BITMAP_DATA_URI = /^data:image\/(gif|bmp|png|webp);/i;
 
 function ImagePreview({
   decoded,
@@ -45,24 +47,38 @@ export function OutputPreview({
   spec: OutputPreviewSpec;
   bytes: string;
 }) {
-  const decoded = decodePreview(spec, bytes);
+  const decoded = useMemo(() => decodePreview(spec, bytes), [spec, bytes]);
+
   if (!decoded) {
     return (
-      <p className="text dim">
-        The site cannot show a preview. The returned bytes do not match the
-        output format that this entry expects.
-      </p>
+      <div className="output-preview">
+        <p className="preview-note">
+          The site cannot show a preview. The returned bytes do not match the
+          output format that this entry expects.
+        </p>
+      </div>
     );
   }
 
+  const isPixelatedBitmap =
+    decoded.kind === "figure" && BITMAP_DATA_URI.test(decoded.src);
+
   return (
-    <>
-      <p className="text dim">DECODED OUTPUT · {decoded.heading}</p>
+    <div className="output-preview">
+      <p className="section-kicker preview-heading">
+        DECODED OUTPUT · {decoded.heading}
+      </p>
       {decoded.kind === "text" ? (
         decoded.text === "" ? (
-          <p className="text dim">This program part is empty.</p>
+          <p className="preview-note">This program part is empty.</p>
         ) : (
-          <pre className="preview-text" tabIndex={0} aria-label="Onchain program part">{decoded.text}</pre>
+          <pre
+            className="preview-text"
+            tabIndex={0}
+            aria-label="Onchain program part"
+          >
+            {decoded.text}
+          </pre>
         )
       ) : decoded.kind === "image" ? (
         <ImagePreview decoded={decoded} />
@@ -72,11 +88,17 @@ export function OutputPreview({
               Browsers do not run scripts inside <img> content. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            className="preview-image"
+            className={
+              isPixelatedBitmap
+                ? "preview-image is-pixelated"
+                : "preview-image"
+            }
             src={decoded.src}
             alt={`Decoded onchain output${decoded.caption ? `: ${decoded.caption}` : ""}`}
           />
-          {decoded.caption && <p className="text dim">{decoded.caption}</p>}
+          {decoded.caption && (
+            <p className="preview-caption">{decoded.caption}</p>
+          )}
         </>
       ) : (
         <SimpleTable
@@ -86,7 +108,7 @@ export function OutputPreview({
           firstColumnHeader
         />
       )}
-      {spec.note && <p className="text dim">{spec.note}</p>}
-    </>
+      {spec.note && <p className="preview-note">{spec.note}</p>}
+    </div>
   );
 }

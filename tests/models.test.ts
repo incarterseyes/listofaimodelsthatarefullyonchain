@@ -161,7 +161,7 @@ test("unknown link labels and duplicate URLs are rejected", () => {
   );
 });
 
-test("the CONTRACT link is required and pinned to evm.now", () => {
+test("the CONTRACT link is required and pinned to evm.now with exact address casing", () => {
   const entry = copyValid();
   entry.links = [{ label: "SITE", url: "https://example.com" }];
   assert.throws(
@@ -171,6 +171,15 @@ test("the CONTRACT link is required and pinned to evm.now", () => {
 
   entry.links = [
     { label: "CONTRACT", url: `https://etherscan.io/address/${entry.address}` },
+  ];
+  assert.throws(
+    () => parseModelEntry(entry, `${entry.slug}.json`),
+    /CONTRACT link must be "https:\/\/evm\.now\/address\//,
+  );
+
+  assert.notEqual(entry.address, entry.address.toLowerCase());
+  entry.links = [
+    { label: "CONTRACT", url: `https://evm.now/address/${entry.address.toLowerCase()}` },
   ];
   assert.throws(
     () => parseModelEntry(entry, `${entry.slug}.json`),

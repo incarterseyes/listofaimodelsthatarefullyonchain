@@ -6,22 +6,37 @@
   "month": 2,
   "address": "0x65e9A5BbC1B26C0833B232355534cC404b0e69D4",
   "facts": [
-    ["TYPE", "GAN image generator (DCGAN-style)"],
-    ["SIZE", "about 2,900 parameters"],
-    ["STORAGE", "contract storage; int16 fixed-point"],
-    ["TRAINING", "trained offchain on pepe images, then written into the contract"],
-    ["OUTPUT", "three 5×5 frames, built into an animated GIF inside Ethereum"]
+    [
+      "TYPE",
+      "GAN image generator (DCGAN-style)"
+    ],
+    [
+      "SIZE",
+      "about 2,900 parameters"
+    ],
+    [
+      "STORAGE",
+      "contract storage; int16 fixed-point"
+    ],
+    [
+      "TRAINING",
+      "trained offchain on pepe images, then written into the contract"
+    ],
+    [
+      "OUTPUT",
+      "three 5×5 frames, built into an animated GIF inside Ethereum"
+    ]
   ],
-  "description": "This contract draws small animated pictures of Pepe the Frog inside Ethereum. It uses a GAN generator, a type of neural network that generates images. For each token ID, the contract takes three seeds and runs the network three times. Then it builds an animated 5×5 GIF from the three frames. The artist trained the weights offchain and wrote them into contract storage. The weights, the network, and the GIF encoder are all at one address. The contract builds the image during each call and stores no image.",
+  "description": "InChainPepeGAN creates tiny looping 5×5 animations of Pepe the Frog entirely inside Ethereum. Given any token ID, the contract picks three seeds, runs an image-generating neural network three times to produce three frames, and weaves them into an animated GIF on the fly. The artist trained the weights offchain and wrote them into contract storage alongside the network and GIF encoder, all at one address, with no finished images stored anywhere.",
   "call": {
     "calldata": "0xc87b56dd0000000000000000000000000000000000000000000000000000000000000001",
     "expectedReturnBytes": 5536,
-    "note": "tokenURI(tokenId) runs the generator three times and builds the animated GIF inside Ethereum.",
+    "note": "tokenURI(tokenId) runs the image generator three times and assembles the three frames into an animated GIF inside Ethereum.",
     "input": {
       "kind": "uint",
       "label": "TOKEN ID",
       "example": "1",
-      "hint": "Enter a token ID. The generator can also draw IDs that nobody has minted (created) yet.",
+      "hint": "Enter any token ID number. The contract can even generate animations for IDs that have not been minted yet.",
       "word": 0,
       "max": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
     },
@@ -31,8 +46,17 @@
     "kind": "token-uri"
   },
   "links": [
-    { "label": "SITE", "url": "https://github.com/InChainPepeGAN/InChainPepeGAN" },
-    { "label": "ABOUT", "url": "https://paragraph.com/@lifeonchain-nft/how-far-can-on-chain-ai-go" },
-    { "label": "CONTRACT", "url": "https://evm.now/address/0x65e9A5BbC1B26C0833B232355534cC404b0e69D4" }
+    {
+      "label": "SITE",
+      "url": "https://github.com/InChainPepeGAN/InChainPepeGAN"
+    },
+    {
+      "label": "ABOUT",
+      "url": "https://paragraph.com/@lifeonchain-nft/how-far-can-on-chain-ai-go"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x65e9A5BbC1B26C0833B232355534cC404b0e69D4"
+    }
   ]
 }

@@ -9,11 +9,12 @@ import { decodePreview } from "./preview";
 export const RPC_URLS = [
   "https://ethereum-rpc.publicnode.com",
   "https://rpc.mevblocker.io",
-  "https://eth-mainnet.public.blastapi.io",
   "https://mainnet.gateway.tenderly.co",
   "https://eth.drpc.org",
+  "https://1rpc.io/eth",
 ] as const;
 const CHAIN_ID = 1;
+const MAX_BLOCK_LAG = 16n;
 
 const RPC_TIMEOUT_MS = 15_000;
 const RPC_RETRY_DELAY_MS = 1_000;
@@ -192,20 +193,18 @@ export type CallResult =
   | { status: "unreachable"; message: string };
 
 async function probeEndpoint(url: string): Promise<bigint> {
-  const reportedChainId = parseQuantity(
-    await rpcRequest(url, "eth_chainId", []),
-    "eth_chainId",
-  );
+  const [rawChainId, rawBlockNumber] = await Promise.all([
+    rpcRequest(url, "eth_chainId", []),
+    rpcRequest(url, "eth_blockNumber", []),
+  ]);
+  const reportedChainId = parseQuantity(rawChainId, "eth_chainId");
   if (reportedChainId !== BigInt(CHAIN_ID)) {
     throw new EndpointError(
       `the server reported chain ${reportedChainId}, but the live check needs chain ${CHAIN_ID}`,
     );
   }
 
-  return parseQuantity(
-    await rpcRequest(url, "eth_blockNumber", []),
-    "eth_blockNumber",
-  );
+  return parseQuantity(rawBlockNumber, "eth_blockNumber");
 }
 
 async function verifyEndpoint(
@@ -229,10 +228,17 @@ async function verifyEndpoint(
   const blockHash = block.hash as Hex;
   const blockSelector = { blockHash, requireCanonical: true };
 
-  const code = await rpcRequest(url, "eth_getCode", [
-    entry.address,
-    blockSelector,
+  const [code, callOutcome] = await Promise.all([
+    rpcRequest(url, "eth_getCode", [entry.address, blockSelector]),
+    rpcRequest(url, "eth_call", [
+      { to: entry.address, data: entry.call.calldata },
+      blockSelector,
+    ]).then(
+      (data) => ({ ok: true as const, data }),
+      (error: unknown) => ({ ok: false as const, error }),
+    ),
   ]);
+
   if (!isHexBytes(code)) {
     throw new EndpointError("eth_getCode returned invalid bytes");
   }
@@ -240,23 +246,18 @@ async function verifyEndpoint(
     return { blockHash, code, result: { status: "no-code" } };
   }
 
-  let data: unknown;
-  try {
-    data = await rpcRequest(url, "eth_call", [
-      { to: entry.address, data: entry.call.calldata },
-      blockSelector,
-    ]);
-  } catch (error) {
-    if (error instanceof JsonRpcError && isRevert(error)) {
+  if (!callOutcome.ok) {
+    if (callOutcome.error instanceof JsonRpcError && isRevert(callOutcome.error)) {
       return {
         blockHash,
         code,
-        result: { status: "reverted", reason: error.message },
+        result: { status: "reverted", reason: callOutcome.error.message },
       };
     }
-    throw error;
+    throw callOutcome.error;
   }
 
+  const data = callOutcome.data;
   if (!isHexBytes(data)) {
     throw new EndpointError("eth_call returned invalid bytes");
   }
@@ -380,9 +381,28 @@ export async function performCall(entry: PreparedCallTarget): Promise<CallResult
     };
   }
 
-  let commonBlock = availableProbes[0].head;
+  // Pick a shared recent block without letting one severely lagging node drag
+  // healthy endpoints back into pruned history.
+  let maxHead = availableProbes[0].head;
   for (const probe of availableProbes.slice(1)) {
-    if (probe.head < commonBlock) commonBlock = probe.head;
+    if (probe.head > maxHead) maxHead = probe.head;
+  }
+  const freshProbes = availableProbes.filter(
+    (probe) => maxHead - probe.head <= MAX_BLOCK_LAG,
+  );
+  let commonBlock: bigint;
+  if (freshProbes.length >= 2) {
+    commonBlock = freshProbes[0].head;
+    for (const probe of freshProbes.slice(1)) {
+      if (probe.head < commonBlock) commonBlock = probe.head;
+    }
+  } else if (availableProbes.length >= 2) {
+    const sortedDesc = availableProbes
+      .map((probe) => probe.head)
+      .sort((a, b) => (b > a ? 1 : b < a ? -1 : 0));
+    commonBlock = sortedDesc[1];
+  } else {
+    commonBlock = availableProbes[0].head;
   }
   const blockTag = `0x${commonBlock.toString(16)}` as Hex;
 
