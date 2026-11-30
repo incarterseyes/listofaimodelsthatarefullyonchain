@@ -1,0 +1,26 @@
+{
+  "slug": "perception-chamber-canary",
+  "title": "PERCEPTION CHAMBER CANARY",
+  "author": "CypherDAO",
+  "year": 2026,
+  "month": 9,
+  "address": "0x6f54E1aAE0E9A679A52e5E733645cB11e0cE6127",
+  "facts": [
+    ["TYPE", "single-layer perceptron"],
+    ["SIZE", "800 weights; 80 inputs and 10 actions"],
+    ["STORAGE", "data contracts: each saved mind (834 bytes, holding the 800 weights) and its lessons, kept separately"],
+    ["TRAINING", "taught by a player in a Commodore 64 program; on each save, Ethereum replays every lesson and checks the result"],
+    ["OUTPUT", "one of 10 actions for the character in the program"]
+  ],
+  "description": "A small neural network controls a character in a program for the Commodore 64, a home computer from 1982. Ethereum stores its weights (the numbers it learns), the program, and the emulator that runs it in your browser. In 2022, nopsta stored that emulator on Ethereum. You play as Tony, and a copy of Tony learns from each move where it would have chosen differently. The token's owner can save these lessons. Ethereum repeats each lesson and checks the result before it records the new version. Earlier versions stay readable.",
+  "call": {
+    "calldata": "0x0836f9ad0000000000000000000000000000000000000000000000000000000000000001",
+    "expectedReturnBytes": 52192,
+    "note": "prgWithBrain(1) returns the 52,104-byte Commodore 64 program with token 1's current weights in place. The token's page runs it in the browser; saved as a .prg file, it runs in a C64 emulator."
+  },
+  "links": [
+    { "label": "SITE", "url": "https://chamber64.com" },
+    { "label": "ABOUT", "url": "https://chamber64.com/black-paper-01/" },
+    { "label": "CONTRACT", "url": "https://evm.now/address/0x6f54E1aAE0E9A679A52e5E733645cB11e0cE6127" }
+  ]
+}
