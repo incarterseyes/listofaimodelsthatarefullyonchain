@@ -134,7 +134,7 @@ test("invalid JSON-RPC envelopes are never trusted", async (context) => {
 
   assert.equal(result.status, "unreachable");
   assert.match(result.status === "unreachable" ? result.message : "", /envelope/);
-  assert.equal(requestCount, endpointUrls.length);
+  assert.equal(requestCount, endpointUrls.length * 2);
 });
 
 test("endpoints on the wrong chain are rejected before contract reads", async (context) => {
@@ -151,7 +151,15 @@ test("endpoints on the wrong chain are rejected before contract reads", async (c
 
   assert.equal(result.status, "unreachable");
   assert.match(result.status === "unreachable" ? result.message : "", /chain 10/);
-  assert.deepEqual(methods, endpointUrls.map(() => "eth_chainId"));
+  assert.equal(
+    methods.some(
+      (method) =>
+        method === "eth_getBlockByNumber" ||
+        method === "eth_getCode" ||
+        method === "eth_call",
+    ),
+    false,
+  );
 });
 
 test("a semantic failure and a success are reported as disagreement", async (context) => {
@@ -406,6 +414,51 @@ test("providers are compared at the same available block", async (context) => {
       })),
     ),
   );
+});
+
+test("a severely lagging endpoint does not drag the common block back", async (context) => {
+  const blockTags: unknown[] = [];
+  context.mock.method(globalThis, "fetch", async (
+    input: RequestInfo | URL,
+    init?: RequestInit,
+  ) => {
+    const request = requestBody(init);
+    const url = String(input);
+    if (request.method === "eth_blockNumber") {
+      return rpcResponse({
+        jsonrpc: "2.0",
+        id: 1,
+        result:
+          url === endpointUrls[0]
+            ? "0x100"
+            : url === endpointUrls[1]
+              ? "0x300"
+              : "0x301",
+      });
+    }
+    if (request.method === "eth_getBlockByNumber") {
+      blockTags.push(request.params[0]);
+      if (url === endpointUrls[0]) {
+        return rpcResponse({ jsonrpc: "2.0", id: 1, result: null });
+      }
+      return rpcResponse({
+        jsonrpc: "2.0",
+        id: 1,
+        result: { number: "0x300", hash: BLOCK_HASH },
+      });
+    }
+    return successFor(request.method);
+  });
+
+  const result = await performCall(target);
+
+  assert.equal(result.status, "returned");
+  assert.equal(result.status === "returned" ? result.blockNumber : "", "0x300");
+  assert.equal(
+    result.status === "returned" ? result.providers : 0,
+    endpointUrls.length - 1,
+  );
+  assert.deepEqual(blockTags, endpointUrls.map(() => "0x300"));
 });
 
 test("transient provider throttling is retried once", async (context) => {

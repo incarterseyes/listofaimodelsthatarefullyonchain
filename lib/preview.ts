@@ -54,11 +54,13 @@ export function decodePreview(
     case "grayscale-image": {
       const size = preview.width * preview.height;
       // Accept a raw pixel buffer, or one in ABI dynamic-bytes framing: a
-      // 32-byte offset and a 32-byte length before the payload.
+      // 32-byte offset (32) and a 32-byte length (size) before the payload.
       const pixels =
         bytes.length === size
           ? bytes
-          : bytes.length === size + 64
+          : bytes.length === size + 64 &&
+              wordAt(bytes, 0) === 32n &&
+              wordAt(bytes, 32) === BigInt(size)
             ? bytes.slice(64)
             : null;
       if (!pixels) return null;
@@ -149,7 +151,11 @@ export function decodePreview(
       if (!uri || !uri.startsWith(prefix)) return null;
       let metadata: unknown;
       try {
-        metadata = JSON.parse(atob(uri.slice(prefix.length)));
+        const raw = Uint8Array.from(atob(uri.slice(prefix.length)), (c) =>
+          c.charCodeAt(0),
+        );
+        const jsonText = new TextDecoder("utf-8", { fatal: true }).decode(raw);
+        metadata = JSON.parse(jsonText);
       } catch {
         return null;
       }

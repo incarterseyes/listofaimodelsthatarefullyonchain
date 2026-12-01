@@ -169,7 +169,7 @@ function semanticProblems(
 
     if (
       label === "CONTRACT" &&
-      link.url.toLowerCase() !== contractLinkUrl(entry.address).toLowerCase()
+      link.url !== contractLinkUrl(entry.address)
     ) {
       problems.push(
         `CONTRACT link must be "${contractLinkUrl(entry.address)}" (got "${link.url}")`,

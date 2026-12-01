@@ -16,6 +16,15 @@ export function EntryHashController() {
       const target = document.getElementById(id);
       if (!(target instanceof HTMLDetailsElement)) return;
 
+      const openAccordions = document.querySelectorAll<HTMLDetailsElement>(
+        "details.accordion[open]",
+      );
+      for (const accordion of openAccordions) {
+        if (accordion !== target) {
+          accordion.open = false;
+        }
+      }
+
       target.open = true;
       target.querySelector<HTMLElement>("summary")?.focus();
     }
@@ -27,7 +36,7 @@ export function EntryHashController() {
     function openClickedHash(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
-      if (link) {
+      if (link && link.hash && link.hash === window.location.hash) {
         window.requestAnimationFrame(() => openHashTarget(link.hash));
       }
     }

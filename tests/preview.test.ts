@@ -27,6 +27,15 @@ test("grayscale images decode raw and ABI-framed payloads", () => {
   assert.equal(decodePreview(spec, `0x${pixels}00`), null);
 });
 
+test("grayscale images reject invalid ABI framing words", () => {
+  const spec = { kind: "grayscale-image", width: 2, height: 2 } as const;
+  const pixels = "00408cff";
+
+  assert.equal(decodePreview(spec, `0x${word(64n)}${word(4n)}${pixels}`), null);
+  assert.equal(decodePreview(spec, `0x${word(32n)}${word(5n)}${pixels}`), null);
+  assert.equal(decodePreview(spec, `0x${word(0n)}${word(0n)}${pixels}`), null);
+});
+
 test("fields decode bools and signed integers", () => {
   const decoded = decodePreview(
     {
@@ -127,6 +136,32 @@ test("token-uri previews extract self-contained data images only", () => {
       { kind: "token-uri" },
       abiStringHex(uri("https://example.com/x.gif")),
     ),
+    null,
+  );
+});
+
+test("token-uri previews decode UTF-8 metadata without mojibake", () => {
+  const gif = "data:image/gif;base64,R0lGODlh";
+  const utf8Uri = `data:application/json;base64,${Buffer.from(
+    JSON.stringify({ name: "陰XOR陽 · café", image: gif }),
+    "utf8",
+  ).toString("base64")}`;
+
+  assert.deepEqual(
+    decodePreview({ kind: "token-uri" }, abiStringHex(utf8Uri)),
+    {
+      kind: "figure",
+      heading: "ONCHAIN TOKEN METADATA",
+      src: gif,
+      caption: "陰XOR陽 · café",
+    },
+  );
+
+  const invalidUtf8Uri = `data:application/json;base64,${Buffer.from([
+    0x7b, 0xff, 0x7d,
+  ]).toString("base64")}`;
+  assert.equal(
+    decodePreview({ kind: "token-uri" }, abiStringHex(invalidUtf8Uri)),
     null,
   );
 });

@@ -6,21 +6,33 @@
   "month": 6,
   "address": "0xd6D8555E131c0C431601aF62141A61a9b1aa6b13",
   "facts": [
-    ["TYPE", "two-layer echo-state network"],
-    ["SIZE", "20 hidden neurons, 4 inputs"],
-    ["STORAGE", "derived at read time: each block's weights come from live market activity and are not stored"],
-    ["OUTPUT", "one deterministic sentence per block"]
+    [
+      "TYPE",
+      "two-layer echo-state network"
+    ],
+    [
+      "SIZE",
+      "20 hidden neurons, 4 inputs"
+    ],
+    [
+      "STORAGE",
+      "derived at read time: each block's weights come from live market activity and are not stored"
+    ],
+    [
+      "OUTPUT",
+      "one deterministic sentence per block"
+    ]
   ],
-  "description": "This network has no fixed weights. Its hidden layers are two groups of live token markets. Ethereum adds data in numbered groups called blocks. For each new block, the network derives new weights from the trading activity of those tokens. Ethereum stores the program that builds the network and writes its output, and your browser runs it. The output is one sentence for each block, from a 299-word vocabulary. The contract returns the saved state for a past block, so anyone can compute that sentence again.",
+  "description": "The Market Is Talking is a neural network with no fixed weights at all: its inner layers are driven by two groups of live token markets on Ethereum. With every new block, the model derives fresh weights from trading activity and composes one sentence from a 299-word vocabulary. Ethereum stores both the program and each block's market snapshot; your browser fetches them and runs the network locally, so anyone can reproduce the exact sentence for any past block.",
   "call": {
     "calldata": "0xeff86f130000000000000000000000000000000000000000000000000000000001869f00",
     "expectedReturnBytes": 416,
-    "note": "stateAt(blockNumber) returns the saved inputs and mood for the selected block. The project’s program uses these values to rebuild the network.",
+    "note": "stateAt(blockNumber) reads the saved market snapshot and mood for that block so the onchain program can rebuild the network in your browser.",
     "input": {
       "kind": "uint",
       "label": "BLOCK NUMBER",
       "example": "25599744",
-      "hint": "Enter an Ethereum block number. The live check shows saved model state. It does not write the sentence.",
+      "hint": "Enter an Ethereum block number. This live check returns that block's saved market state rather than writing the sentence.",
       "word": 0,
       "max": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
     },
@@ -28,11 +40,20 @@
   },
   "preview": {
     "kind": "market-state",
-    "note": "The project’s program uses these saved values to rebuild the network and its sentence in your browser."
+    "note": "Saved market values for this block. On the project site, your browser feeds them into the onchain program to rebuild the network and write its sentence."
   },
   "links": [
-    { "label": "SITE", "url": "https://felixfelixfelix.com/tmit" },
-    { "label": "ABOUT", "url": "https://tqxcpqc4alqy3gzsf5nn6uvwfye323jo6iis5plmpgtukai33g5q.arweave.net/nC4nwFwC4Y2bMi9a31K2Lgm9bS7yES69bHmnRQEb2bs" },
-    { "label": "CONTRACT", "url": "https://evm.now/address/0xd6D8555E131c0C431601aF62141A61a9b1aa6b13" }
+    {
+      "label": "SITE",
+      "url": "https://felixfelixfelix.com/tmit"
+    },
+    {
+      "label": "ABOUT",
+      "url": "https://tqxcpqc4alqy3gzsf5nn6uvwfye323jo6iis5plmpgtukai33g5q.arweave.net/nC4nwFwC4Y2bMi9a31K2Lgm9bS7yES69bHmnRQEb2bs"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0xd6D8555E131c0C431601aF62141A61a9b1aa6b13"
+    }
   ]
 }
