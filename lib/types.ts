@@ -39,8 +39,8 @@ export interface ModelEntry {
     expectedReturnBytes: number;
     note: string;
     input?: CallInput;
-    // A custom input can change the length of the encoded result. CI still
-    // checks the exact expectedReturnBytes of the registered example above.
+    // A custom input can change the length of the encoded result. `npm run verify`
+    // still checks the exact expectedReturnBytes of the registered example above.
     manualReturn?: ReturnShape;
   };
   links: { label: string; url: string }[];

@@ -45,8 +45,8 @@ What does **not** qualify:
    entry's exact EIP-55 checksummed `address` on evm.now. `SITE` and `ABOUT`
    are optional.
 9. Run `npm run check` and `npm run verify`. Live verification requires at
-   least two public RPC endpoints to agree at one block. CI fails if either
-   command fails.
+   least two public RPC endpoints to agree at one block. The maintainer runs
+   both commands again before merging.
 10. Open the pull request and explain where the weights are stored and where
     the model runs.
 
@@ -146,7 +146,7 @@ offchain vocabulary to become text).
 ## Custom inputs
 
 Keep `call.calldata` and `call.expectedReturnBytes` as a reproducible example
-for CI. Add `call.input` when the registered read-only function accepts an
+for `npm run verify`. Add `call.input` when the registered read-only function accepts an
 argument that visitors can vary. Every input needs `label`, `hint`, and
 `example`, and `example` must encode to the exact registered calldata.
 

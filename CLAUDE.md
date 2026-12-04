@@ -5,7 +5,7 @@
 A static registry site (listofaimodelsthatarefullyonchain.com) of neural
 networks whose weights and inference/renderer code are stored entirely on
 Ethereum mainnet. Every entry names an EIP-55 checksummed mainnet contract
-`address` and a read-only `eth_call` that anyone — the site, CI, or a
+`address` and a read-only `eth_call` that anyone — the site, `npm run verify`, or a
 visitor's browser — can replay to verify the claim.
 
 One qualification rule: both the weights and the inference/renderer program
@@ -43,7 +43,7 @@ pointers are not onchain storage. Full contributor rules: CONTRIBUTING.md.
   `call.manualReturn` selects a variable-length output format for custom calls;
   `lib/abiReturn.ts` shares the byte/word decoders and validates ABI offsets,
   lengths, and padding. Custom output is validated after RPC agreement.
-  Examples and CI retain the exact `expectedReturnBytes` check. Both paths
+  Examples and `npm run verify` retain the exact `expectedReturnBytes` check. Both paths
   require byte-for-byte multi-RPC agreement.
 - `app/` + `components/` — Next.js App Router, `output: "export"`, no server.
   The compact MS-DOS / SRCL terminal catalog and inline live checks live in
@@ -55,7 +55,8 @@ pointers are not onchain storage. Full contributor rules: CONTRIBUTING.md.
 - `npm run check` — typecheck + lint + tests (the tests exercise the schema
   and registry invariants). Run before any commit.
 - `npm run verify` — strict live verification of every entry against public
-  RPCs. Requires network; CI runs it on PRs and a daily cron.
+  RPCs. Requires network. There is no CI: the maintainer runs `check` and
+  `verify` locally before merging any PR.
 - `npm run build` — static export to `out/`.
 
 ## Conventions
