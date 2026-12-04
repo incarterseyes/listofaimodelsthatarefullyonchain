@@ -10,8 +10,8 @@ async function main() {
     result: Awaited<ReturnType<typeof performCall>>;
   }> = [];
   // Run the live checks one at a time. Many requests at once can reach the
-  // rate limits of the public endpoints. CI then fails for a reason that is
-  // not in an entry.
+  // rate limits of the public endpoints. The run then fails for a reason that
+  // is not in an entry.
   for (const [index, entry] of entries.entries()) {
     if (index > 0) {
       await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));

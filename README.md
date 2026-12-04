@@ -1,14 +1,11 @@
 # ONCHAIN MODEL REGISTRY
 
-[![validate](https://github.com/incarterseyes/listofaimodelsthatarefullyonchain/actions/workflows/validate.yml/badge.svg)](https://github.com/incarterseyes/listofaimodelsthatarefullyonchain/actions/workflows/validate.yml)
-
 **Live site: [listofaimodelsthatarefullyonchain.com](https://listofaimodelsthatarefullyonchain.com)**
 
 A registry of neural networks whose weights and code live permanently on
 Ethereum mainnet. The site presents every entry in a unified catalog with
 contract links and live multi-RPC verification that runs directly from your
-browser. Daily CI runs the same live check across all entries; the badge above
-shows the latest result.
+browser.
 
 ## Live verification
 
@@ -49,7 +46,7 @@ live check verifies stored onchain program text or saved state rather than
 running the browser renderer. Long inputs can exceed the execution limits of
 public RPC endpoints.
 
-CI always verifies the registered example against its exact
+`npm run verify` always checks the registered example against its exact
 `expectedReturnBytes`. Custom inputs can return variable-length outputs; after
 at least two RPC endpoints agree on the block, bytecode, and raw bytes, the
 site validates the ABI framing and decodes the preview. If decoding fails, it

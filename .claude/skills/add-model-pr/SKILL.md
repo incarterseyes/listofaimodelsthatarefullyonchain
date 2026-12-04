@@ -121,8 +121,9 @@ where the weights live, where execution runs; check a checklist box only
 if true. A box that cannot be true yet stays unchecked with the reason,
 and `draft` is `true`. Vetting notes on other candidates stay out.
 
-Watch CI with `gh pr checks`. CI tests the PR merged with main — entries
-landing on main mid-flight can break a green branch; merge main and fix.
+There is no CI. Before opening the PR, merge main into the branch and run
+`npm run check` and `npm run verify` on the result — entries landing on main
+mid-flight can break a passing branch.
 
-Done when the PR URL is reported with CI green, or as a draft with the
-blocker named.
+Done when the PR URL is reported with both commands passing, or as a draft
+with the blocker named.
