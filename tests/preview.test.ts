@@ -181,3 +181,57 @@ test("words fall back to one row per 32-byte word", () => {
 
   assert.equal(decodePreview({ kind: "words" }, "0x00"), null);
 });
+
+function brainSlot(overrides: Record<number, number> = {}): Uint8Array {
+  const slot = new Uint8Array(834);
+  slot.set(new TextEncoder().encode("BRAIN025"), 0);
+  slot[8] = 1; // kind
+  slot[9] = 3; // layout
+  slot[10] = 80; // inputs
+  slot[11] = 0; // hidden
+  slot[12] = 10; // outputs
+  slot[15] = 2; // rule
+  slot[16] = 1; // relative vocabulary
+  slot[17] = 5; // retina
+  slot[18] = 94; // education count, little-endian
+  slot[24] = 3; // IDLE <- bias>=1
+  slot[24 + 80 + 16] = 0xfe; // TOWARD <- dx>=1: -2
+  for (const [offset, value] of Object.entries(overrides)) slot[Number(offset)] = value;
+  return slot;
+}
+
+function abiBytes(payload: Uint8Array): string {
+  const hex = Array.from(payload, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `0x${word(32n)}${word(BigInt(payload.length))}${hex.padEnd(Math.ceil(payload.length / 32) * 64, "0")}`;
+}
+
+test("perceptron previews decode a BRAIN025 slot into signed weights", () => {
+  const decoded = decodePreview({ kind: "perceptron" }, abiBytes(brainSlot()));
+  assert.equal(decoded?.kind, "weights");
+  if (decoded?.kind !== "weights") return;
+  assert.equal(decoded.rows, 10);
+  assert.equal(decoded.cols, 80);
+  assert.equal(decoded.weights[0], 3);
+  assert.equal(decoded.weights[80 + 16], -2);
+  assert.equal(decoded.rowLabels[1], "TOWARD");
+  assert.equal(decoded.colLabels[16], "dx>=1");
+  assert.match(decoded.caption, /^94 lessons learned · 2 of 800 weights/);
+});
+
+test("perceptron previews reject a wrong marker, shape, or framing", () => {
+  const spec = { kind: "perceptron" } as const;
+  assert.equal(decodePreview(spec, abiBytes(brainSlot({ 0: 0x58 }))), null);
+  assert.equal(decodePreview(spec, abiBytes(brainSlot({ 10: 64 }))), null);
+  assert.equal(decodePreview(spec, abiBytes(brainSlot({ 16: 2 }))), null);
+  assert.equal(decodePreview(spec, abiBytes(brainSlot().slice(0, 833))), null);
+  const dirtyPadding = `${abiBytes(brainSlot()).slice(0, -2)}01`;
+  assert.equal(decodePreview(spec, dirtyPadding), null);
+});
+
+test("html-page previews accept only an HTML document in an ABI string", () => {
+  const encode = (text: string) => abiBytes(new TextEncoder().encode(text));
+  const page = "<!doctype html><title>t</title>";
+  const decoded = decodePreview({ kind: "html-page" }, encode(page));
+  assert.deepEqual(decoded, { kind: "html", heading: "ONCHAIN PAGE", html: page });
+  assert.equal(decodePreview({ kind: "html-page" }, encode("plain text")), null);
+});

@@ -306,6 +306,7 @@ const SHAPE_NAMES: Record<ReturnShape, string> = {
   svg: "an SVG image",
   "token-uri": "token metadata with an embedded image",
   "market-state": "saved model state",
+  "html-page": "an HTML page",
 };
 
 const REFUSAL_HEADING =

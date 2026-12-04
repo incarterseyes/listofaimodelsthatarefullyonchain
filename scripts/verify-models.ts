@@ -17,6 +17,23 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));
     }
     results.push({ entry, result: await performCall(entry) });
+    // A perceptron preview can name a second, playable call. Check that the
+    // servers agree on it and that it is an HTML page. Its size can change.
+    if (entry.preview?.kind === "perceptron" && entry.preview.play) {
+      await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));
+      results.push({
+        entry: { ...entry, slug: `${entry.slug} (play)` },
+        result: await performCall({
+          slug: entry.slug,
+          address: entry.address,
+          call: {
+            calldata: entry.preview.play.calldata,
+            note: "",
+            returnShape: "html-page",
+          },
+        }),
+      });
+    }
   }
 
   let failures = 0;
@@ -38,10 +55,10 @@ async function main() {
   }
 
   if (failures > 0) {
-    console.error(`\nThe live check failed for ${failures} of ${results.length} entries.`);
+    console.error(`\nThe live check failed for ${failures} of ${results.length} calls.`);
     process.exitCode = 1;
   } else {
-    console.log(`\nAll ${results.length} entries passed the live check.`);
+    console.log(`\nAll ${results.length} calls passed the live check.`);
   }
 }
 

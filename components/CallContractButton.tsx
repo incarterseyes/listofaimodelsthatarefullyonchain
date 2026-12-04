@@ -167,7 +167,12 @@ export function CallContractButton({ target }: { target: CallTarget }) {
       </div>
 
       {rawResult?.status === "returned" && target.preview && (
-        <OutputPreview spec={target.preview} bytes={rawResult.bytes} />
+        <OutputPreview
+          spec={target.preview}
+          bytes={rawResult.bytes}
+          slug={target.slug}
+          address={target.address}
+        />
       )}
 
       {rawResult &&
