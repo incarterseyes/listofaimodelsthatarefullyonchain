@@ -1,5 +1,6 @@
 import type { OutputPreview } from "./types";
 import { decodeMarketState, decodeStringReturn, hexToBytes, wordAt } from "./abiReturn";
+import { decodeBrain025, INPUT_NAMES, SLOT_BYTES } from "./brain025";
 
 // Decodes the returned bytes of a passed live check as the entry's preview
 // declares. The live check uses it once, after the RPC endpoints agree, to
@@ -28,6 +29,24 @@ export type DecodedPreview =
       heading: string;
       src: string;
       caption?: string;
+    }
+  | {
+      // Signed weights, one row for each output, one column for each input.
+      kind: "weights";
+      heading: string;
+      rows: number;
+      cols: number;
+      weights: Int8Array;
+      rowLabels: string[];
+      colLabels: string[];
+      caption: string;
+    }
+  | {
+      // A self-contained HTML page decoded from the returned bytes. The page
+      // runs in a sandboxed frame with an opaque origin.
+      kind: "html";
+      heading: string;
+      html: string;
     };
 
 function wordHex(bytes: Uint8Array, index: number): string {
@@ -177,6 +196,35 @@ export function decodePreview(
     case "text": {
       const text = decodeStringReturn(bytes);
       return text === null ? null : { kind: "text", heading: "ONCHAIN PROGRAM PART", text };
+    }
+    case "perceptron": {
+      // ABI dynamic bytes: a 32-byte offset (32), a 32-byte length (834),
+      // then the slot padded with zeros to a whole word.
+      const padded = Math.ceil(SLOT_BYTES / 32) * 32;
+      if (
+        bytes.length !== 64 + padded ||
+        wordAt(bytes, 0) !== 32n ||
+        wordAt(bytes, 32) !== BigInt(SLOT_BYTES) ||
+        bytes.subarray(64 + SLOT_BYTES).some((byte) => byte !== 0)
+      ) return null;
+      const brain = decodeBrain025(bytes.subarray(64, 64 + SLOT_BYTES));
+      if (!brain) return null;
+      const set = brain.weights.filter((weight) => weight !== 0).length;
+      return {
+        kind: "weights",
+        heading: `${brain.rows}×${brain.cols} PERCEPTRON WEIGHTS`,
+        rows: brain.rows,
+        cols: brain.cols,
+        weights: brain.weights,
+        rowLabels: brain.actions,
+        colLabels: INPUT_NAMES,
+        caption: `${brain.education} lessons learned · ${set} of ${brain.weights.length} weights changed from zero`,
+      };
+    }
+    case "html-page": {
+      const html = decodeStringReturn(bytes);
+      if (html === null || !/^\s*<!doctype html/i.test(html)) return null;
+      return { kind: "html", heading: "ONCHAIN PAGE", html };
     }
     case "market-state": {
       const state = decodeMarketState(bytes);

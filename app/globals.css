@@ -643,6 +643,49 @@ a:hover {
   background: #000;
 }
 
+.preview-weights {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: crosshair;
+}
+
+.preview-weights-label {
+  fill: var(--text-secondary);
+  font: 6px var(--font-stack);
+}
+
+.preview-play {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.preview-play-intro {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.preview-play .call-actions {
+  margin-top: 12px;
+}
+
+.preview-play .preview-frame {
+  margin-top: 12px;
+}
+
+.preview-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.12;
+  border: 1px solid var(--border);
+  background: #000;
+}
+
 .preview-image.is-pixelated {
   image-rendering: pixelated;
 }

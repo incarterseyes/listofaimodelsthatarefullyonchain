@@ -36,8 +36,9 @@ pointers are not onchain storage. Full contributor rules: CONTRIBUTING.md.
   `scripts/verify-models.ts`.
 - `lib/preview.ts` + `components/OutputPreview.tsx` — decode a verified
   result's bytes per the entry's declarative `preview` field (image, ABI
-  fields, logits, raw words, SVG, token URI, text, market state) and render it
-  after a successful check.
+  fields, logits, raw words, SVG, token URI, text, market state, perceptron
+  weights) and render it after a successful check. A perceptron preview can
+  add a PLAY call whose HTML page runs in a sandboxed iframe.
 - `lib/callInput.ts` — validate and encode visitor inputs declared by
   `call.input`, keeping the registered contract and function fixed.
   `call.manualReturn` selects a variable-length output format for custom calls;

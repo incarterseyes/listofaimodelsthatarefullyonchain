@@ -14,9 +14,17 @@ export type OutputPreview =
   | { kind: "svg"; note?: string }
   | { kind: "token-uri"; note?: string }
   | { kind: "text"; note?: string }
-  | { kind: "market-state"; note?: string };
+  | { kind: "market-state"; note?: string }
+  | {
+      kind: "perceptron";
+      note?: string;
+      // An optional second call that returns a playable HTML page. The site
+      // runs it only when the visitor asks, with the same agreement check.
+      play?: { calldata: `0x${string}`; intro: string[] };
+    }
+  | { kind: "html-page"; note?: string };
 
-export type ReturnShape = "text" | "svg" | "token-uri" | "market-state";
+export type ReturnShape = "text" | "svg" | "token-uri" | "market-state" | "html-page";
 
 type InputDetails = { label: string; example: string; hint: string };
 export type CallInput = InputDetails & (

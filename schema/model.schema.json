@@ -84,10 +84,35 @@
           "required": ["kind"],
           "additionalProperties": false,
           "properties": {
-            "kind": { "enum": ["text", "market-state"] },
+            "kind": { "enum": ["text", "market-state", "html-page"] },
             "note": { "$ref": "#/$defs/previewNote" }
           },
-          "description": "An ABI string that contains program text, or the (uint256, string, uint256, string) tuple that stateAt returns."
+          "description": "An ABI string that contains program text; the (uint256, string, uint256, string) tuple that stateAt returns; or an ABI string holding a self-contained HTML page that the site runs in a sandboxed frame."
+        },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "perceptron" },
+            "note": { "$ref": "#/$defs/previewNote" },
+            "play": {
+              "type": "object",
+              "required": ["calldata", "intro"],
+              "additionalProperties": false,
+              "properties": {
+                "calldata": { "type": "string", "pattern": "^0x([0-9a-fA-F]{2}){4,}$" },
+                "intro": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S" }
+                }
+              },
+              "description": "A second read-only call to the same contract that returns a playable HTML page. The site runs it only when the visitor presses PLAY, and requires the same agreement between servers, but no fixed size."
+            }
+          },
+          "description": "ABI bytes holding an 834-byte BRAIN025 perceptron slot. The site draws its weights as a grid."
         },
         {
           "type": "object",
