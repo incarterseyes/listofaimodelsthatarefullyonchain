@@ -23,3 +23,4 @@ its date evidence here.
 | remanence | 2026-08 | [Creation transaction: 2026-08-26](https://eth.blockscout.com/tx/0x47e5c0019bc6fa343f20ebbcf95a0667803553e354655696c21c2e283d598904) |
 | perception-chamber-canary | 2026-09 | [Creation transaction: 2026-09-17](https://eth.blockscout.com/tx/0x3315b2554a0b9ce928ee297371ef2d611095057a4dbdc0d249b87aad1bd11144) |
 | face-to-face | 2026-11 | [Creation transaction: 2026-11-25](https://eth.blockscout.com/tx/0xb4b508a128452e5e727573c65090abf7e5880326bc6b865b3009c73edf1e63d2) |
+| federation | 2026-12 | [Creation transaction: 2026-12-07](https://eth.blockscout.com/tx/0x4544873fbb74a3c8fe89018be2297ab5059300470949d0154c69a3d1ee999e10) |
