@@ -1,0 +1,58 @@
+{
+  "slug": "federation",
+  "title": "FEDERATION",
+  "author": "Gareth Oyston",
+  "year": 2026,
+  "month": 12,
+  "address": "0xAf021Af8808Ba856F231f0F1b41095d40304D7c9",
+  "facts": [
+    [
+      "TYPE",
+      "three-layer neural network, one per token: 3 inputs, two hidden layers of 6 neurons, 1 output (MLP)"
+    ],
+    [
+      "SIZE",
+      "66 weights per token, 100 tokens"
+    ],
+    [
+      "STORAGE",
+      "derived at read time from a shared base seed and each token's seed, both held in contract storage"
+    ],
+    [
+      "TRAINING",
+      "not trained: block hashes fix every weight; the contract averages all revealed tokens into a shared network"
+    ],
+    [
+      "OUTPUT",
+      "one 26×26 glyph per token as an SVG, with five mark levels per cell"
+    ]
+  ],
+  "description": "Federation is a collection of 100 glyphs, each drawn by its own small neural network. No network is trained: Ethereum derives a token's 66 weights from a shared base and the token's stored seed, both fixed by block hashes. The contract runs the network over a 26-by-26 grid and returns the glyph as an SVG. It also averages the weights of every revealed token and draws that average as a shared glyph that nobody owns. The seeds and the program live in one contract, and everything runs inside Ethereum.",
+  "call": {
+    "calldata": "0xc8b5018d0000000000000000000000000000000000000000000000000000000000000001",
+    "expectedReturnBytes": 15808,
+    "note": "glyphOf(tokenId) derives the token's 66 weights, runs its network on all 676 grid cells inside Ethereum, and returns the glyph as an SVG string.",
+    "input": {
+      "kind": "uint",
+      "label": "TOKEN ID",
+      "example": "1",
+      "hint": "Enter a token ID from 1 to 100. Only minted and revealed tokens return a glyph; the call reverts for the others.",
+      "word": 0,
+      "max": "100"
+    },
+    "manualReturn": "svg"
+  },
+  "preview": {
+    "kind": "svg"
+  },
+  "links": [
+    {
+      "label": "SITE",
+      "url": "https://www.federatedlearning.art"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0xAf021Af8808Ba856F231f0F1b41095d40304D7c9"
+    }
+  ]
+}
