@@ -138,6 +138,12 @@ your call's return type (`schema/model.schema.json` has the full shapes):
   never executed.
 - `market-state`: the `(uint256, string, uint256, string)` saved-state tuple
   returned by `stateAt`.
+- `perceptron`: ABI bytes holding an 834-byte BRAIN025 slot, drawn as a grid
+  of signed weights. An optional `play` object names a second call to the same
+  contract that returns a self-contained HTML page, plus up to four `intro`
+  lines. The site runs that call only when a visitor presses PLAY, requires the
+  same agreement between servers, and runs the page in a sandboxed frame. Its
+  size may change, so only the registered call has a fixed size.
 
 Validation checks the preview against `expectedReturnBytes`. Add a `note` when
 the preview cannot show everything (for example, when token IDs need an

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { decodePreview, type DecodedPreview } from "@/lib/preview";
 import type { OutputPreview as OutputPreviewSpec } from "@/lib/types";
+import type { CallResult } from "@/lib/ethCall";
 import { SimpleTable } from "./SimpleTable";
 
 const BITMAP_DATA_URI = /^data:image\/(gif|bmp|png|webp);/i;
@@ -40,12 +41,208 @@ function ImagePreview({
   );
 }
 
+const CELL = 8;
+const LABEL_WIDTH = 104;
+
+function WeightsPreview({
+  decoded,
+}: {
+  decoded: Extract<DecodedPreview, { kind: "weights" }>;
+}) {
+  const [hover, setHover] = useState<{ row: number; col: number } | null>(null);
+  let maxAbs = 1;
+  for (const weight of decoded.weights) maxAbs = Math.max(maxAbs, Math.abs(weight));
+  const width = LABEL_WIDTH + decoded.cols * CELL;
+  const height = decoded.rows * CELL;
+  const cells = [];
+  for (let row = 0; row < decoded.rows; row += 1) {
+    for (let col = 0; col < decoded.cols; col += 1) {
+      const weight = decoded.weights[row * decoded.cols + col];
+      if (weight === 0) continue;
+      cells.push(
+        <rect
+          key={`${row}-${col}`}
+          x={LABEL_WIDTH + col * CELL}
+          y={row * CELL}
+          width={CELL - 1}
+          height={CELL - 1}
+          fill={weight > 0 ? "var(--accent)" : "var(--error)"}
+          fillOpacity={0.2 + 0.8 * (Math.abs(weight) / maxAbs)}
+        />,
+      );
+    }
+  }
+  const readout = hover
+    ? `${decoded.rowLabels[hover.row]} ← ${decoded.colLabels[hover.col]}: ${decoded.weights[hover.row * decoded.cols + hover.col]}`
+    : "Hover a cell to read one weight.";
+
+  return (
+    <>
+      <svg
+        className="preview-weights"
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`${decoded.rows} by ${decoded.cols} grid of signed perceptron weights. ${decoded.caption}`}
+        onMouseLeave={() => setHover(null)}
+        onMouseMove={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          const x = ((event.clientX - box.left) / box.width) * width - LABEL_WIDTH;
+          const y = ((event.clientY - box.top) / box.height) * height;
+          const col = Math.floor(x / CELL);
+          const row = Math.floor(y / CELL);
+          setHover(
+            col >= 0 && col < decoded.cols && row >= 0 && row < decoded.rows
+              ? { row, col }
+              : null,
+          );
+        }}
+      >
+        <rect
+          x={LABEL_WIDTH}
+          y={0}
+          width={decoded.cols * CELL}
+          height={height}
+          fill="var(--bg)"
+        />
+        {decoded.rowLabels.map((label, row) => (
+          <text
+            key={label}
+            x={LABEL_WIDTH - 6}
+            y={row * CELL + CELL - 1.5}
+            textAnchor="end"
+            className="preview-weights-label"
+          >
+            {label}
+          </text>
+        ))}
+        {cells}
+        {hover && (
+          <rect
+            x={LABEL_WIDTH + hover.col * CELL - 0.5}
+            y={hover.row * CELL - 0.5}
+            width={CELL}
+            height={CELL}
+            fill="none"
+            stroke="var(--text)"
+            strokeWidth={1}
+          />
+        )}
+      </svg>
+      <p className="preview-caption">{decoded.caption}</p>
+      <p className="preview-note" aria-live="polite">{readout}</p>
+    </>
+  );
+}
+
+type PlayState =
+  | { phase: "idle" }
+  | { phase: "loading" }
+  | { phase: "failed"; message: string }
+  | { phase: "ready"; html: string; message: string };
+
+function PlaySection({
+  slug,
+  address,
+  play,
+}: {
+  slug: string;
+  address: `0x${string}`;
+  play: { calldata: `0x${string}`; intro: string[] };
+}) {
+  const [state, setState] = useState<PlayState>({ phase: "idle" });
+
+  async function load() {
+    setState({ phase: "loading" });
+    let result: CallResult;
+    try {
+      const { performCall } = await import("@/lib/ethCall");
+      result = await performCall({
+        slug,
+        address,
+        call: { calldata: play.calldata, note: "", returnShape: "html-page" },
+      });
+    } catch (error) {
+      setState({
+        phase: "failed",
+        message: error instanceof Error ? error.message : String(error),
+      });
+      return;
+    }
+    const { describeResult } = await import("@/lib/ethCall");
+    const described = describeResult(result);
+    const decoded =
+      result.status === "returned"
+        ? decodePreview({ kind: "html-page" }, result.bytes)
+        : null;
+    if (!described.ok || !decoded || decoded.kind !== "html") {
+      setState({ phase: "failed", message: described.message });
+      return;
+    }
+    setState({ phase: "ready", html: decoded.html, message: described.message });
+  }
+
+  return (
+    <div className="preview-play">
+      {play.intro.map((line) => (
+        <p key={line} className="preview-play-intro">
+          {line}
+        </p>
+      ))}
+      {state.phase !== "ready" && (
+        <div className="call-actions">
+          <button
+            className="action-primary"
+            type="button"
+            disabled={state.phase === "loading"}
+            onClick={() => void load()}
+          >
+            <span aria-hidden="true">▶</span>
+            <span>{state.phase === "loading" ? "LOADING FROM ETHEREUM…" : "PLAY IN BROWSER"}</span>
+          </button>
+        </div>
+      )}
+      <div role="status" aria-live="polite">
+        {state.phase === "failed" && (
+          <p className="call-status call-status-failed">{state.message}</p>
+        )}
+        {state.phase === "ready" && (
+          <p className="call-status call-status-passed">{state.message}</p>
+        )}
+      </div>
+      {state.phase === "ready" && (
+        <HtmlPreview decoded={{ kind: "html", heading: "", html: state.html }} />
+      )}
+    </div>
+  );
+}
+
+function HtmlPreview({
+  decoded,
+}: {
+  decoded: Extract<DecodedPreview, { kind: "html" }>;
+}) {
+  return (
+    // allow-scripts without allow-same-origin: the page runs with an opaque
+    // origin and cannot read this site's storage or DOM.
+    <iframe
+      className="preview-frame"
+      sandbox="allow-scripts"
+      srcDoc={decoded.html}
+      title="Onchain page, running in a sandboxed frame"
+    />
+  );
+}
+
 export function OutputPreview({
   spec,
   bytes,
+  slug,
+  address,
 }: {
   spec: OutputPreviewSpec;
   bytes: string;
+  slug: string;
+  address: `0x${string}`;
 }) {
   const decoded = useMemo(() => decodePreview(spec, bytes), [spec, bytes]);
 
@@ -82,6 +279,10 @@ export function OutputPreview({
         )
       ) : decoded.kind === "image" ? (
         <ImagePreview decoded={decoded} />
+      ) : decoded.kind === "weights" ? (
+        <WeightsPreview decoded={decoded} />
+      ) : decoded.kind === "html" ? (
+        <HtmlPreview decoded={decoded} />
       ) : decoded.kind === "figure" ? (
         <>
           {/* src is always a data: URI decoded from the returned bytes.
@@ -109,6 +310,9 @@ export function OutputPreview({
         />
       )}
       {spec.note && <p className="preview-note">{spec.note}</p>}
+      {spec.kind === "perceptron" && spec.play && (
+        <PlaySection slug={slug} address={address} play={spec.play} />
+      )}
     </div>
   );
 }
