@@ -30,7 +30,7 @@
   "description": "Federation is a collection of 100 glyphs, each drawn by its own small neural network. No network is trained: Ethereum derives a token's 66 weights from a shared base and the token's stored seed, both fixed by block hashes. The contract runs the network over a 26-by-26 grid and returns the glyph as an SVG. It also averages the weights of every revealed token and draws that average as a shared glyph that nobody owns. The seeds and the program live in one contract, and everything runs inside Ethereum.",
   "call": {
     "calldata": "0xc8b5018d0000000000000000000000000000000000000000000000000000000000000001",
-    "expectedReturnBytes": 17600,
+    "expectedReturnBytes": 15808,
     "note": "glyphOf(tokenId) derives the token's 66 weights, runs its network on all 676 grid cells inside Ethereum, and returns the glyph as an SVG string.",
     "input": {
       "kind": "uint",
