@@ -22,15 +22,31 @@ export type OutputPreview =
       // runs it only when the visitor asks, with the same agreement check.
       play?: { calldata: `0x${string}`; intro: string[] };
     }
-  | { kind: "html-page"; note?: string };
+  | { kind: "html-page"; note?: string }
+  | { kind: "chat-answer"; note?: string };
 
-export type ReturnShape = "text" | "svg" | "token-uri" | "market-state" | "html-page";
+export type ManualReturnShape = "text" | "svg" | "token-uri" | "market-state";
+
+export type ReturnShape =
+  | ManualReturnShape
+  | "html-page"
+  | "chat-answer"
+  | "chat-exchange";
 
 type InputDetails = { label: string; example: string; hint: string };
 export type CallInput = InputDetails & (
   | { kind: "uint"; word: number; max: string; allowHex?: boolean }
   | { kind: "text"; maxBytes: number; maxWords: number; pattern: string; patternMessage: string }
   | { kind: "uint-array"; maxValue: number; maxItems: number }
+  | {
+      // An IChatModel entry whose registered call is replay(prompt, seed).
+      // TOKEN mode (label, example, hint above) reads a token's stored
+      // exchange from `token.address` and replays it. CHAT mode replays the
+      // visitor's own words with a fresh random seed.
+      kind: "chat";
+      token: { address: `0x${string}`; selector: `0x${string}`; max: string };
+      chat: InputDetails & { maxBytes: number; tokenizer?: "chatevm" };
+    }
 );
 
 export interface ModelEntry {
@@ -49,7 +65,7 @@ export interface ModelEntry {
     input?: CallInput;
     // A custom input can change the length of the encoded result. `npm run verify`
     // still checks the exact expectedReturnBytes of the registered example above.
-    manualReturn?: ReturnShape;
+    manualReturn?: ManualReturnShape;
   };
   links: { label: string; url: string }[];
   preview?: OutputPreview;

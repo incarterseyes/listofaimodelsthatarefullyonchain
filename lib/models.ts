@@ -3,7 +3,8 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import schema from "@/schema/model.schema.json";
 import type { ModelEntry } from "./types";
-import { prepareCall } from "./callInput";
+import { prepareCall, UINT256_MAX } from "./callInput";
+import { decodeReplay, isChatTarget, prepareChatPrompt, prepareTokenRead } from "./chatInput";
 
 const ajv = new Ajv2020({ allErrors: true });
 const matchesSchema = ajv.compile(schema);
@@ -99,8 +100,29 @@ function semanticProblems(
 
   const preview = entry.preview;
   const input = entry.call.input;
-  if (input) {
-    if (input.kind === "uint" && BigInt(input.max) >= 1n << 256n) {
+  if (isChatTarget(entry)) {
+    // The example token's stored exchange is read live, so `npm run verify`
+    // checks that it encodes to the registered calldata. Here the registered
+    // call must be a canonical replay(bytes, bytes32) encoding, and both
+    // mode examples must pass the same runtime validators visitors hit.
+    const { token, chat } = entry.call.input;
+    const replay = decodeReplay(entry.call.calldata);
+    if (!replay) problems.push("a chat input requires calldata that encodes replay(bytes prompt, bytes32 seed)");
+    else if (replay.prompt.length > chat.maxBytes) problems.push("the registered prompt is longer than chat.maxBytes");
+    if (BigInt(token.max) > UINT256_MAX) problems.push("chat token max must fit in uint256");
+    try {
+      prepareTokenRead(entry, entry.call.input.example);
+    } catch (error) {
+      problems.push(`invalid token example: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    try {
+      prepareChatPrompt(entry, chat.example, `0x${"00".repeat(32)}`);
+    } catch (error) {
+      problems.push(`invalid chat example: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (preview?.kind !== "chat-answer") problems.push("a chat input requires a chat-answer preview");
+  } else if (input) {
+    if (input.kind === "uint" && BigInt(input.max) > UINT256_MAX) {
       problems.push("input max must fit in uint256");
     }
     try {
@@ -135,9 +157,15 @@ function semanticProblems(
           `logits preview requires an ABI dynamic array (64 header bytes + one 32-byte word per logit) but expectedReturnBytes is ${expected}`,
         );
       }
+    } else if (preview.kind === "chat-answer") {
+      if (expected < 192 || expected % 32 !== 0) {
+        problems.push(
+          `chat-answer preview requires an ABI Answer tuple (at least 192 bytes, multiple of 32) but expectedReturnBytes is ${expected}`,
+        );
+      }
     } else if (expected % 32 !== 0) {
-      // words, svg, token-uri, text, and market-state all decode ABI data
-      // in 32-byte words.
+      // words, svg, token-uri, text, market-state, perceptron, and html-page
+      // all decode ABI data in 32-byte words.
       problems.push(
         `${preview.kind} preview requires a multiple of 32 return bytes but expectedReturnBytes is ${expected}`,
       );

@@ -1,0 +1,68 @@
+{
+  "slug": "chatevm",
+  "title": "CHATEVM",
+  "author": "ryley-o.eth",
+  "year": 2026,
+  "month": 12,
+  "address": "0x3165Ad535cFde975687fcB1999a7b6F8E9b1C6D0",
+  "facts": [
+    [
+      "TYPE",
+      "decoder-only transformer language model: 4 layers, width 64, 4 attention heads"
+    ],
+    [
+      "SIZE",
+      "about 200,000 parameters, 512-token vocabulary, 12-token prompt window"
+    ],
+    [
+      "STORAGE",
+      "bytecode of 46 contracts, 722,885 bytes in total; int4 weights, int8 output layer"
+    ],
+    [
+      "OUTPUT",
+      "a reply of up to 26 tokens, picked by a seeded sampler"
+    ]
+  ],
+  "description": "ChatEVM is a small chatbot that answers each message with one line. The author describes it as a four-layer transformer language model with about 200,000 parameters. Its weights and its program are hand-written bytecode spread across 46 contracts, and the model runs inside Ethereum. When someone mints a token, the mint runs the model on their message and stores the message, the reply, and the seed that chose its words. Anyone can also ask the model a question for free, or replay a stored seed to get the same reply again.",
+  "call": {
+    "calldata": "0xdc39e37000000000000000000000000000000000000000000000000000000000000000404c6ea9c59151bb2fe32f904b688b489031dc51e097247e8319104bb2847ebee10000000000000000000000000000000000000000000000000000000000000017746865206d6f64656c206973207468652063616e766173000000000000000000",
+    "expectedReturnBytes": 288,
+    "note": "replay(prompt, seed) runs the model inside Ethereum. It replays token 14's message, \"the model is the canvas\", with its stored seed and returns the same reply. About 8.8 million gas.",
+    "input": {
+      "kind": "chat",
+      "label": "TOKEN ID",
+      "example": "14",
+      "hint": "Enter the ID of a minted token, from 0 to 9999. The site reads its stored message and seed, runs the model again, and checks that the reply matches.",
+      "token": {
+        "address": "0x7fd726F759d6c58C2309CAC1cdD2bCA22A33B3e7",
+        "selector": "0x53556559",
+        "max": "9999"
+      },
+      "chat": {
+        "label": "MESSAGE",
+        "example": "what do you dream about?",
+        "hint": "Type up to 12 tokens (about seven words). The site picks a random seed and asks the model.",
+        "maxBytes": 160,
+        "tokenizer": "chatevm"
+      }
+    }
+  },
+  "preview": {
+    "kind": "chat-answer",
+    "note": "The message as the model read it, its reply, and the seed that chose the words."
+  },
+  "links": [
+    {
+      "label": "SITE",
+      "url": "https://1-339c4d0f78d3e565fce6207a50f1a3c816131cad-1.abxfs.app/"
+    },
+    {
+      "label": "ABOUT",
+      "url": "https://1-339c4d0f78d3e565fce6207a50f1a3c816131cad-1.abxfs.app/paper/ChatEVM_whitepaper.pdf"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x3165Ad535cFde975687fcB1999a7b6F8E9b1C6D0"
+    }
+  ]
+}

@@ -235,3 +235,40 @@ test("html-page previews accept only an HTML document in an ABI string", () => {
   assert.deepEqual(decoded, { kind: "html", heading: "ONCHAIN PAGE", html: page });
   assert.equal(decodePreview({ kind: "html-page" }, encode("plain text")), null);
 });
+
+// replay("the model is the canvas", <token 14's seed>) on ChatEVM, as returned
+// on mainnet.
+const CHAT_WORDS = [
+  word(32n),
+  word(96n),
+  word(160n),
+  "4c6ea9c59151bb2fe32f904b688b489031dc51e097247e8319104bb2847ebee1",
+  word(23n),
+  "746865206d6f64656c206973207468652063616e766173000000000000000000",
+  word(36n),
+  "62726561642e2069742069732061726974686d6574696320796f752063616e20",
+  "6561742e00000000000000000000000000000000000000000000000000000000",
+];
+
+test("chat-answer previews decode the IChatModel Answer tuple", () => {
+  const decoded = decodePreview({ kind: "chat-answer" }, `0x${CHAT_WORDS.join("")}`);
+  assert.deepEqual(decoded, {
+    kind: "chat",
+    heading: "ONCHAIN CHAT REPLY",
+    read: "the model is the canvas",
+    reply: "bread. it is arithmetic you can eat.",
+    seed: "0x4c6ea9c59151bb2fe32f904b688b489031dc51e097247e8319104bb2847ebee1",
+  });
+});
+
+test("chat-answer previews reject bad offsets, padding, or length", () => {
+  const spec = { kind: "chat-answer" } as const;
+  const withWord = (index: number, value: string) =>
+    `0x${CHAT_WORDS.map((current, i) => (i === index ? value : current)).join("")}`;
+  assert.equal(decodePreview(spec, withWord(0, word(64n))), null);
+  assert.equal(decodePreview(spec, withWord(1, word(128n))), null);
+  assert.equal(decodePreview(spec, withWord(2, word(192n))), null);
+  assert.equal(decodePreview(spec, withWord(8, `6561742e${"0".repeat(58)}01`)), null);
+  assert.equal(decodePreview(spec, `0x${CHAT_WORDS.join("")}${word(0n)}`), null);
+  assert.equal(decodePreview(spec, `0x${CHAT_WORDS.slice(0, 8).join("")}`), null);
+});

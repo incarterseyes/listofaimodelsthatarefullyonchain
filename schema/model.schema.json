@@ -84,10 +84,10 @@
           "required": ["kind"],
           "additionalProperties": false,
           "properties": {
-            "kind": { "enum": ["text", "market-state", "html-page"] },
+            "kind": { "enum": ["text", "market-state", "html-page", "chat-answer"] },
             "note": { "$ref": "#/$defs/previewNote" }
           },
-          "description": "An ABI string that contains program text; the (uint256, string, uint256, string) tuple that stateAt returns; or an ABI string holding a self-contained HTML page that the site runs in a sandboxed frame."
+          "description": "An ABI string that contains program text; the (uint256, string, uint256, string) tuple that stateAt returns; an ABI string holding a self-contained HTML page that the site runs in a sandboxed frame; or the IChatModel Answer tuple (bytes read, bytes reply, bytes32 seed) that chat and replay return."
         },
         {
           "type": "object",
@@ -199,7 +199,7 @@
       "type": "object",
       "required": ["kind", "label", "example", "hint"],
       "properties": {
-        "kind": { "enum": ["uint", "text", "uint-array"] },
+        "kind": { "enum": ["uint", "text", "uint-array", "chat"] },
         "label": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S" },
         "example": { "type": "string", "minLength": 1, "maxLength": 10000 },
         "hint": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" }
@@ -230,6 +230,35 @@
             "kind": { "const": "uint-array" },
             "maxValue": { "type": "integer", "minimum": 0, "maximum": 65535 },
             "maxItems": { "type": "integer", "minimum": 1, "maximum": 512 }
+          }
+        },
+        {
+          "required": ["token", "chat"],
+          "description": "An IChatModel entry whose registered call is replay(bytes prompt, bytes32 seed). label, example, and hint describe TOKEN mode: the site reads that token's stored exchange from token.address and replays it. chat describes CHAT mode: the site replays the visitor's words with a random seed.",
+          "properties": {
+            "kind": { "const": "chat" },
+            "token": {
+              "type": "object",
+              "required": ["address", "selector", "max"],
+              "additionalProperties": false,
+              "properties": {
+                "address": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$", "description": "The collection contract that stores each token's exchange." },
+                "selector": { "type": "string", "pattern": "^0x[0-9a-fA-F]{8}$", "description": "A function of one uint256 token ID that returns (bytes read, bytes reply, bytes32 seed)." },
+                "max": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,77})$" }
+              }
+            },
+            "chat": {
+              "type": "object",
+              "required": ["label", "example", "hint", "maxBytes"],
+              "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S" },
+                "example": { "type": "string", "minLength": 1, "maxLength": 10000 },
+                "hint": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+                "maxBytes": { "type": "integer", "minimum": 1, "maximum": 10000 },
+                "tokenizer": { "enum": ["chatevm"], "description": "Optional live tokenizer check that mirrors the contract's prompt window before sending a call." }
+              }
+            }
           }
         }
       ],

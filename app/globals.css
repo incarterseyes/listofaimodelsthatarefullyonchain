@@ -584,6 +584,99 @@ a:hover {
   cursor: not-allowed;
 }
 
+.mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.mode-option {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.mode-option:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.mode-option.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mode-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.token-meter {
+  margin-top: 8px;
+}
+
+.token-meter-stats {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.token-meter-stats .is-ok {
+  color: var(--accent);
+}
+
+.token-meter-stats .is-near {
+  color: var(--warn);
+}
+
+.token-meter-stats .is-over {
+  color: var(--error);
+}
+
+.token-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.token-chip {
+  padding: 0 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--text);
+  white-space: pre;
+}
+
+.token-chip.is-over {
+  border-color: var(--error);
+  color: var(--error);
+  text-decoration: line-through;
+}
+
+.token-meter-note {
+  margin: 6px 0 0;
+  color: var(--warn);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.token-meter-note.is-over {
+  color: var(--error);
+}
+
 /* ── Live Check Output (Pure Terminal Text) ─── */
 
 .status-region {
@@ -600,6 +693,10 @@ a:hover {
   line-height: 20px;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+}
+
+.call-status + .call-status {
+  margin-top: 6px;
 }
 
 .call-status-pending {
@@ -716,6 +813,18 @@ a:hover {
   font: inherit;
   font-size: 13px;
   line-height: 19px;
+}
+
+.preview-chat-prompt {
+  color: var(--text-secondary);
+}
+
+.preview-chat-reply {
+  color: var(--accent);
+}
+
+.preview-chat-seed {
+  overflow-wrap: anywhere;
 }
 
 .raw-bytes-line {
