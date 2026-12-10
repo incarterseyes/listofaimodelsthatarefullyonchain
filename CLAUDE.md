@@ -46,10 +46,11 @@ pointers are not onchain storage. Full contributor rules: CONTRIBUTING.md.
   lengths, and padding. Custom output is validated after RPC agreement.
   Examples and `npm run verify` retain the exact `expectedReturnBytes` check. Both paths
   require byte-for-byte multi-RPC agreement.
-- `lib/chatInput.ts` + `components/ChatCallForm.tsx` — the `chat` input for
-  `IChatModel` entries: TOKEN mode reads a stored exchange from the collection
-  contract the entry names, then replays it; CHAT mode replays the visitor's
-  words with a random seed.
+- `lib/chatInput.ts` + `lib/chatevmTokenizer.ts` — the `chat` input for
+  `IChatModel` entries (wired into `components/CallContractButton.tsx`): TOKEN
+  mode reads a stored exchange from the collection contract the entry names,
+  then replays it; CHAT mode replays the visitor's words with a random seed and
+  optionally mirrors ChatEVM's 12-token BPE prompt window live.
 - `app/` + `components/` — Next.js App Router, `output: "export"`, no server.
   The compact MS-DOS / SRCL terminal catalog and inline live checks live in
   `app/globals.css` and `components/`.

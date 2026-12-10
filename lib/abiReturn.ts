@@ -16,6 +16,14 @@ export function hexToBytes(hex: string): Uint8Array | null {
   return bytes;
 }
 
+export function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export function abiWord(value: bigint): string {
+  return value.toString(16).padStart(64, "0");
+}
+
 // Read a 32-byte ABI word at a byte offset. Callers check the buffer bounds.
 export function wordAt(bytes: Uint8Array, offset: number): bigint {
   let word = 0n;
@@ -61,8 +69,7 @@ function decodeChatTuple(bytes: Uint8Array, tuple: number): ChatExchange | null 
   if (!read || wordAt(bytes, tuple + 32) !== BigInt(read.end - tuple)) return null;
   const reply = stringAt(bytes, read.end);
   if (!reply || reply.end !== bytes.length) return null;
-  const seed = Array.from(bytes.subarray(tuple + 64, tuple + 96), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return { read: read.value, reply: reply.value, seed: `0x${seed}` };
+  return { read: read.value, reply: reply.value, seed: `0x${bytesToHex(bytes.subarray(tuple + 64, tuple + 96))}` };
 }
 
 // The IChatModel Answer struct that chat and replay return: one dynamic

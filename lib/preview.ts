@@ -1,5 +1,5 @@
-import type { OutputPreview } from "./types";
-import { decodeChatAnswer, decodeChatExchange, decodeMarketState, decodeStringReturn, hexToBytes, wordAt } from "./abiReturn";
+import type { OutputPreview, ReturnShape } from "./types";
+import { bytesToHex, decodeChatAnswer, decodeChatExchange, decodeMarketState, decodeStringReturn, hexToBytes, wordAt } from "./abiReturn";
 import { decodeBrain025, INPUT_NAMES, SLOT_BYTES } from "./brain025";
 
 // Decodes the returned bytes of a passed live check as the entry's preview
@@ -59,9 +59,7 @@ export type DecodedPreview =
     };
 
 function wordHex(bytes: Uint8Array, index: number): string {
-  return `0x${Array.from(bytes.slice(index * 32, index * 32 + 32), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("")}`;
+  return `0x${bytesToHex(bytes.subarray(index * 32, index * 32 + 32))}`;
 }
 
 function base64Encode(text: string): string {
@@ -239,10 +237,6 @@ export function decodePreview(
       const answer = decodeChatAnswer(bytes);
       return answer === null ? null : { kind: "chat", heading: "ONCHAIN CHAT REPLY", ...answer };
     }
-    case "chat-exchange": {
-      const exchange = decodeChatExchange(bytes);
-      return exchange === null ? null : { kind: "chat", heading: "STORED TOKEN EXCHANGE", ...exchange };
-    }
     case "market-state": {
       const state = decodeMarketState(bytes);
       if (!state) return null;
@@ -259,4 +253,12 @@ export function decodePreview(
       };
     }
   }
+}
+
+export function isValidReturnShape(shape: ReturnShape, hex: string): boolean {
+  if (shape === "chat-exchange") {
+    const bytes = hexToBytes(hex);
+    return bytes !== null && decodeChatExchange(bytes) !== null;
+  }
+  return decodePreview({ kind: shape }, hex) !== null;
 }

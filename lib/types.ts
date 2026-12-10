@@ -23,17 +23,12 @@ export type OutputPreview =
       play?: { calldata: `0x${string}`; intro: string[] };
     }
   | { kind: "html-page"; note?: string }
-  | { kind: "chat-answer"; note?: string }
-  // Internal: the (bytes read, bytes reply, bytes32 seed) values that a chat
-  // collection stores for each token. Entries cannot declare it; a chat input
-  // uses it to check the token read before it replays the exchange.
-  | { kind: "chat-exchange"; note?: string };
+  | { kind: "chat-answer"; note?: string };
+
+export type ManualReturnShape = "text" | "svg" | "token-uri" | "market-state";
 
 export type ReturnShape =
-  | "text"
-  | "svg"
-  | "token-uri"
-  | "market-state"
+  | ManualReturnShape
   | "html-page"
   | "chat-answer"
   | "chat-exchange";
@@ -49,9 +44,8 @@ export type CallInput = InputDetails & (
       // exchange from `token.address` and replays it. CHAT mode replays the
       // visitor's own words with a fresh random seed.
       kind: "chat";
-      maxBytes: number;
       token: { address: `0x${string}`; selector: `0x${string}`; max: string };
-      chat: InputDetails;
+      chat: InputDetails & { maxBytes: number; tokenizer?: "chatevm" };
     }
 );
 
@@ -71,7 +65,7 @@ export interface ModelEntry {
     input?: CallInput;
     // A custom input can change the length of the encoded result. `npm run verify`
     // still checks the exact expectedReturnBytes of the registered example above.
-    manualReturn?: ReturnShape;
+    manualReturn?: ManualReturnShape;
   };
   links: { label: string; url: string }[];
   preview?: OutputPreview;

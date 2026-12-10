@@ -233,11 +233,10 @@
           }
         },
         {
-          "required": ["maxBytes", "token", "chat"],
+          "required": ["token", "chat"],
           "description": "An IChatModel entry whose registered call is replay(bytes prompt, bytes32 seed). label, example, and hint describe TOKEN mode: the site reads that token's stored exchange from token.address and replays it. chat describes CHAT mode: the site replays the visitor's words with a random seed.",
           "properties": {
             "kind": { "const": "chat" },
-            "maxBytes": { "type": "integer", "minimum": 1, "maximum": 10000 },
             "token": {
               "type": "object",
               "required": ["address", "selector", "max"],
@@ -250,12 +249,14 @@
             },
             "chat": {
               "type": "object",
-              "required": ["label", "example", "hint"],
+              "required": ["label", "example", "hint", "maxBytes"],
               "additionalProperties": false,
               "properties": {
                 "label": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S" },
                 "example": { "type": "string", "minLength": 1, "maxLength": 10000 },
-                "hint": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" }
+                "hint": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+                "maxBytes": { "type": "integer", "minimum": 1, "maximum": 10000 },
+                "tokenizer": { "enum": ["chatevm"], "description": "Optional live tokenizer check that mirrors the contract's prompt window before sending a call." }
               }
             }
           }
