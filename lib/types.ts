@@ -22,15 +22,37 @@ export type OutputPreview =
       // runs it only when the visitor asks, with the same agreement check.
       play?: { calldata: `0x${string}`; intro: string[] };
     }
-  | { kind: "html-page"; note?: string };
+  | { kind: "html-page"; note?: string }
+  | { kind: "chat-answer"; note?: string }
+  // Internal: the (bytes read, bytes reply, bytes32 seed) values that a chat
+  // collection stores for each token. Entries cannot declare it; a chat input
+  // uses it to check the token read before it replays the exchange.
+  | { kind: "chat-exchange"; note?: string };
 
-export type ReturnShape = "text" | "svg" | "token-uri" | "market-state" | "html-page";
+export type ReturnShape =
+  | "text"
+  | "svg"
+  | "token-uri"
+  | "market-state"
+  | "html-page"
+  | "chat-answer"
+  | "chat-exchange";
 
 type InputDetails = { label: string; example: string; hint: string };
 export type CallInput = InputDetails & (
   | { kind: "uint"; word: number; max: string; allowHex?: boolean }
   | { kind: "text"; maxBytes: number; maxWords: number; pattern: string; patternMessage: string }
   | { kind: "uint-array"; maxValue: number; maxItems: number }
+  | {
+      // An IChatModel entry whose registered call is replay(prompt, seed).
+      // TOKEN mode (label, example, hint above) reads a token's stored
+      // exchange from `token.address` and replays it. CHAT mode replays the
+      // visitor's own words with a fresh random seed.
+      kind: "chat";
+      maxBytes: number;
+      token: { address: `0x${string}`; selector: `0x${string}`; max: string };
+      chat: InputDetails;
+    }
 );
 
 export interface ModelEntry {

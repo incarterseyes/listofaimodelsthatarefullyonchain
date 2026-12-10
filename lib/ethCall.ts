@@ -307,6 +307,8 @@ const SHAPE_NAMES: Record<ReturnShape, string> = {
   "token-uri": "token metadata with an embedded image",
   "market-state": "saved model state",
   "html-page": "an HTML page",
+  "chat-answer": "a chat reply",
+  "chat-exchange": "a stored chat exchange",
 };
 
 const REFUSAL_HEADING =

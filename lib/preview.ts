@@ -1,5 +1,5 @@
 import type { OutputPreview } from "./types";
-import { decodeMarketState, decodeStringReturn, hexToBytes, wordAt } from "./abiReturn";
+import { decodeChatAnswer, decodeChatExchange, decodeMarketState, decodeStringReturn, hexToBytes, wordAt } from "./abiReturn";
 import { decodeBrain025, INPUT_NAMES, SLOT_BYTES } from "./brain025";
 
 // Decodes the returned bytes of a passed live check as the entry's preview
@@ -47,6 +47,15 @@ export type DecodedPreview =
       kind: "html";
       heading: string;
       html: string;
+    }
+  | {
+      // One chat exchange: the prompt as the model read it, its reply, and
+      // the seed that chose the reply's words.
+      kind: "chat";
+      heading: string;
+      read: string;
+      reply: string;
+      seed: string;
     };
 
 function wordHex(bytes: Uint8Array, index: number): string {
@@ -225,6 +234,14 @@ export function decodePreview(
       const html = decodeStringReturn(bytes);
       if (html === null || !/^\s*<!doctype html/i.test(html)) return null;
       return { kind: "html", heading: "ONCHAIN PAGE", html };
+    }
+    case "chat-answer": {
+      const answer = decodeChatAnswer(bytes);
+      return answer === null ? null : { kind: "chat", heading: "ONCHAIN CHAT REPLY", ...answer };
+    }
+    case "chat-exchange": {
+      const exchange = decodeChatExchange(bytes);
+      return exchange === null ? null : { kind: "chat", heading: "STORED TOKEN EXCHANGE", ...exchange };
     }
     case "market-state": {
       const state = decodeMarketState(bytes);

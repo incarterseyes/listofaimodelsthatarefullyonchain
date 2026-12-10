@@ -12,7 +12,8 @@ function model(slug: string) {
 
 test("all editable examples reproduce the original calldata and exact-size check", () => {
   assert.ok(entries.some((entry) => entry.call.input));
-  for (const entry of entries) {
+  // Chat inputs prepare their calls in lib/chatInput.ts; tests/chatInput.test.ts covers them.
+  for (const entry of entries.filter((entry) => entry.call.input?.kind !== "chat")) {
     const prepared = prepareCall(entry, entry.call.input?.example ?? "");
     assert.equal(prepared.call.calldata, entry.call.calldata, entry.slug);
     assert.equal(prepared.call.expectedReturnBytes, entry.call.expectedReturnBytes, entry.slug);

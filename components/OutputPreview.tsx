@@ -283,6 +283,16 @@ export function OutputPreview({
         <WeightsPreview decoded={decoded} />
       ) : decoded.kind === "html" ? (
         <HtmlPreview decoded={decoded} />
+      ) : decoded.kind === "chat" ? (
+        <>
+          <pre className="preview-text" tabIndex={0} aria-label="Onchain chat exchange">
+            <span className="preview-chat-prompt">&gt; </span>
+            {decoded.read}
+            {"\n"}
+            <span className="preview-chat-reply">{decoded.reply}</span>
+          </pre>
+          <p className="preview-note preview-chat-seed">SEED {decoded.seed}</p>
+        </>
       ) : decoded.kind === "figure" ? (
         <>
           {/* src is always a data: URI decoded from the returned bytes.

@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { describeResult, type CallResult } from "@/lib/ethCall";
+import type { CallResult } from "@/lib/ethCall";
 import { prepareCall } from "@/lib/callInput";
+import { isChatTarget } from "@/lib/chatInput";
 import type { CallTarget } from "@/lib/types";
-import { OutputPreview } from "./OutputPreview";
-
-const TRUNCATE_AT = 202; // "0x" + 200 hex characters
+import { CallDetails, summarizeResult } from "./CallDetails";
+import { ChatCallForm } from "./ChatCallForm";
 
 type UiState =
   | { phase: "idle" }
@@ -14,8 +14,12 @@ type UiState =
   | { phase: "done"; result: CallResult };
 
 export function CallContractButton({ target }: { target: CallTarget }) {
+  if (isChatTarget(target)) return <ChatCallForm target={target} />;
+  return <StandardCallForm target={target} />;
+}
+
+function StandardCallForm({ target }: { target: CallTarget }) {
   const [state, setState] = useState<UiState>({ phase: "idle" });
-  const [expanded, setExpanded] = useState(false);
   const [inputValue, setInputValue] = useState(
     target.call.input?.example ?? "",
   );
@@ -23,14 +27,12 @@ export function CallContractButton({ target }: { target: CallTarget }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const input = target.call.input;
   const outputId = `${target.slug}-call-output`;
-  const bytesId = `${outputId}-bytes`;
   const inputId = `${target.slug}-input`;
 
   function updateInput(value: string) {
     setInputValue(value);
     setInputError(null);
     setState({ phase: "idle" });
-    setExpanded(false);
   }
 
   async function run() {
@@ -44,7 +46,6 @@ export function CallContractButton({ target }: { target: CallTarget }) {
     }
     setInputError(null);
     setState({ phase: "calling" });
-    setExpanded(false);
     try {
       const { performCall } = await import("@/lib/ethCall");
       setState({ phase: "done", result: await performCall(prepared) });
@@ -59,34 +60,10 @@ export function CallContractButton({ target }: { target: CallTarget }) {
     }
   }
 
-  let statusClassName = "call-status call-status-pending";
-  let statusMessage: string | null = null;
-  let rawResult: Extract<
-    CallResult,
-    { status: "returned" | "invalid-output" }
-  > | null = null;
-  let observations: string[] | null = null;
-
-  if (state.phase === "calling") {
-    statusMessage = "asking public Ethereum servers…";
-  } else if (state.phase === "done") {
-    const result = state.result;
-    const described = describeResult(result);
-    statusMessage = described.message;
-    observations = described.details ?? null;
-
-    if (described.ok) {
-      statusClassName = "call-status call-status-passed";
-    } else if (result.status === "unconfirmed") {
-      statusClassName = "call-status call-status-warn";
-    } else {
-      statusClassName = "call-status call-status-failed";
-    }
-
-    if (result.status === "returned" || result.status === "invalid-output") {
-      rawResult = result;
-    }
-  }
+  const summary = state.phase === "done" ? summarizeResult(state.result) : null;
+  const statusClassName = summary?.className ?? "call-status call-status-pending";
+  const statusMessage =
+    state.phase === "calling" ? "asking public Ethereum servers…" : summary?.message ?? null;
 
   return (
     <form
@@ -166,67 +143,15 @@ export function CallContractButton({ target }: { target: CallTarget }) {
         {statusMessage && <p className={statusClassName}>{statusMessage}</p>}
       </div>
 
-      {rawResult?.status === "returned" && target.preview && (
-        <OutputPreview
-          spec={target.preview}
-          bytes={rawResult.bytes}
-          slug={target.slug}
-          address={target.address}
-        />
-      )}
-
-      {rawResult &&
-        (() => {
-          const isLong = rawResult.bytes.length > TRUNCATE_AT;
-          const visibleBytes =
-            expanded || !isLong
-              ? rawResult.bytes
-              : `${rawResult.bytes.slice(0, TRUNCATE_AT)}…`;
-          const hiddenBytes = Math.max(
-            0,
-            (rawResult.bytes.length - TRUNCATE_AT) / 2,
-          );
-
-          return (
-            <p
-              className={
-                rawResult.status === "returned"
-                  ? "raw-bytes-line is-returned"
-                  : "raw-bytes-line"
-              }
-            >
-              <span className="sr-only">Returned bytes: </span>
-              <span id={bytesId}>{visibleBytes}</span>
-              {isLong && (
-                <>
-                  {" "}
-                  <button
-                    className="raw-bytes-toggle"
-                    type="button"
-                    aria-expanded={expanded}
-                    aria-controls={bytesId}
-                    aria-label={
-                      expanded
-                        ? "Collapse returned bytes"
-                        : `Show all ${rawResult.byteLength} returned bytes`
-                    }
-                    onClick={() => setExpanded((current) => !current)}
-                  >
-                    [{expanded ? "collapse" : `+${hiddenBytes} bytes`}]
-                  </button>
-                </>
-              )}
-            </p>
-          );
-        })()}
-
-      {observations && (
-        <ul className="rpc-observations">
-          {observations.map((observation, index) => (
-            <li key={`${index}-${observation}`}>{observation}</li>
-          ))}
-        </ul>
-      )}
+      <CallDetails
+        key={state.phase === "done" ? "done" : "idle"}
+        raw={summary?.raw ?? null}
+        observations={summary?.observations ?? null}
+        preview={target.preview}
+        slug={target.slug}
+        address={target.address}
+        outputId={outputId}
+      />
     </form>
   );
 }

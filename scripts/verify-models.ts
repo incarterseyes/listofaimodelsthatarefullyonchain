@@ -1,5 +1,6 @@
 import { describeResult, performCall } from "@/lib/ethCall";
 import { loadModels } from "@/lib/models";
+import { decodeTokenRead, isChatTarget, prepareTokenRead, prepareTokenReplay } from "@/lib/chatInput";
 
 const INTER_ENTRY_DELAY_MS = 1_250;
 
@@ -9,6 +10,7 @@ async function main() {
     entry: (typeof entries)[number];
     result: Awaited<ReturnType<typeof performCall>>;
   }> = [];
+  const mismatches: string[] = [];
   // Run the live checks one at a time. Many requests at once can reach the
   // rate limits of the public endpoints. The run then fails for a reason that
   // is not in an entry.
@@ -34,6 +36,21 @@ async function main() {
         }),
       });
     }
+    // A chat input's TOKEN mode reads the example token's stored exchange.
+    // Check that the servers agree on it and that it replays as the
+    // registered call, so the prefilled example and the registered call match.
+    if (isChatTarget(entry)) {
+      await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));
+      const read = await performCall(prepareTokenRead(entry, entry.call.input.example));
+      const label = `${entry.slug} (token ${entry.call.input.example})`;
+      results.push({ entry: { ...entry, slug: label }, result: read });
+      if (read.status === "returned") {
+        const exchange = decodeTokenRead(read.bytes);
+        if (!exchange || prepareTokenReplay(entry, exchange).call.calldata !== entry.call.calldata.toLowerCase()) {
+          mismatches.push(`${label}: the token's stored message and seed do not encode to the registered calldata.`);
+        }
+      }
+    }
   }
 
   let failures = 0;
@@ -52,6 +69,11 @@ async function main() {
     for (const detail of described.details ?? []) {
       console.error(`  ${detail}`);
     }
+  }
+
+  for (const mismatch of mismatches) {
+    failures += 1;
+    console.error(`✗ ${mismatch}`);
   }
 
   if (failures > 0) {

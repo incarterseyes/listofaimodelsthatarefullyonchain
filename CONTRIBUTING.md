@@ -138,6 +138,9 @@ your call's return type (`schema/model.schema.json` has the full shapes):
   never executed.
 - `market-state`: the `(uint256, string, uint256, string)` saved-state tuple
   returned by `stateAt`.
+- `chat-answer`: the `IChatModel` answer, `(bytes read, bytes reply, bytes32
+  seed)`, returned by `chat` and `replay`. It is shown as one terminal
+  exchange: the prompt as the model read it, the reply, and the seed.
 - `perceptron`: ABI bytes holding an 834-byte BRAIN025 slot, drawn as a grid
   of signed weights. An optional `play` object names a second call to the same
   contract that returns a self-contained HTML page, plus up to four `intro`
@@ -167,6 +170,17 @@ argument that visitors can vary. Every input needs `label`, `hint`, and
   words.
 - `uint-array`: replaces the single `uint16[]` argument. `maxValue` caps each
   token ID and `maxItems` caps the sequence length.
+- `chat`: for an `IChatModel` whose registered call is `replay(bytes prompt,
+  bytes32 seed)`. Visitors choose between two modes. In TOKEN mode (`label`,
+  `example`, and `hint`), the site reads a token's stored message, reply, and
+  seed from the collection contract `token.address` with `token.selector`,
+  a function of one token ID that returns `(bytes, bytes, bytes32)`. It then
+  replays the message and seed and says whether the reply matches. In CHAT
+  mode (`chat.label`, `chat.example`, and `chat.hint`), the site replays the
+  visitor's words, up to `maxBytes`, with a random seed. Both reads need the
+  same agreement between servers. `example` is a token ID, and `npm run
+  verify` checks that its stored message and seed encode to the registered
+  calldata. Use the `chat-answer` preview, without `manualReturn`.
 
 Verify types and limits against the deployed contract source. For example, the
 text limits come from `FeatureExtraction.extract` in [HELLO WORLD COMPUTER's

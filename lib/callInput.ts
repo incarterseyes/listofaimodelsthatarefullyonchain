@@ -42,6 +42,11 @@ function encodeInput(calldata: `0x${string}`, input: CallInput, raw: string): `0
     const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
     return `${selector}${word(32n)}${word(BigInt(bytes.length))}${hex.padEnd(Math.ceil(bytes.length / 32) * 64, "0")}` as `0x${string}`;
   }
+  if (input.kind === "chat") {
+    // A chat input needs a token read or a random seed first; lib/chatInput.ts
+    // prepares those calls.
+    throw new Error("A chat input is prepared by lib/chatInput.ts.");
+  }
   const value = raw.trim();
   if (!/^\d+(?:(?:\s*,\s*|\s+)\d+)*$/.test(value)) {
     throw new Error("Enter token IDs separated by spaces or commas.");

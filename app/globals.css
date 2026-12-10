@@ -584,6 +584,43 @@ a:hover {
   cursor: not-allowed;
 }
 
+.mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+}
+
+.mode-option {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.mode-option + .mode-option {
+  margin-left: -1px;
+}
+
+.mode-option:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.mode-option.is-active {
+  position: relative;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mode-option:disabled {
+  cursor: not-allowed;
+}
+
 /* ── Live Check Output (Pure Terminal Text) ─── */
 
 .status-region {
@@ -716,6 +753,18 @@ a:hover {
   font: inherit;
   font-size: 13px;
   line-height: 19px;
+}
+
+.preview-chat-prompt {
+  color: var(--text-secondary);
+}
+
+.preview-chat-reply {
+  color: var(--accent);
+}
+
+.preview-chat-seed {
+  overflow-wrap: anywhere;
 }
 
 .raw-bytes-line {

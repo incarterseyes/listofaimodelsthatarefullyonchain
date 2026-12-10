@@ -4,6 +4,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import schema from "@/schema/model.schema.json";
 import type { ModelEntry } from "./types";
 import { prepareCall } from "./callInput";
+import { decodeReplay } from "./chatInput";
 
 const ajv = new Ajv2020({ allErrors: true });
 const matchesSchema = ajv.compile(schema);
@@ -99,7 +100,23 @@ function semanticProblems(
 
   const preview = entry.preview;
   const input = entry.call.input;
-  if (input) {
+  if (input?.kind === "chat") {
+    // The example token's stored exchange is read live, so `npm run verify`
+    // checks that it encodes to the registered calldata. Here the registered
+    // call must be a canonical replay(bytes, bytes32) encoding.
+    const replay = decodeReplay(entry.call.calldata);
+    if (!replay) problems.push("a chat input requires calldata that encodes replay(bytes prompt, bytes32 seed)");
+    else if (replay.prompt.length > input.maxBytes) problems.push("the registered prompt is longer than the chat input's maxBytes");
+    if (BigInt(input.token.max) >= 1n << 256n) problems.push("chat token max must fit in uint256");
+    if (!/^[0-9]+$/.test(input.example) || BigInt(input.example) > BigInt(input.token.max)) {
+      problems.push("a chat input's example must be a token ID from 0 to token.max");
+    }
+    if (new TextEncoder().encode(input.chat.example).length > input.maxBytes) {
+      problems.push("the chat example is longer than maxBytes");
+    }
+    if (preview?.kind !== "chat-answer") problems.push("a chat input requires a chat-answer preview");
+    if (entry.call.manualReturn) problems.push("a chat input sets its own output check; remove manualReturn");
+  } else if (input) {
     if (input.kind === "uint" && BigInt(input.max) >= 1n << 256n) {
       problems.push("input max must fit in uint256");
     }
