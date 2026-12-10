@@ -176,11 +176,12 @@ argument that visitors can vary. Every input needs `label`, `hint`, and
   seed from the collection contract `token.address` with `token.selector`,
   a function of one token ID that returns `(bytes, bytes, bytes32)`. It then
   replays the message and seed and says whether the reply matches. In CHAT
-  mode (`chat.label`, `chat.example`, and `chat.hint`), the site replays the
-  visitor's words, up to `maxBytes`, with a random seed. Both reads need the
-  same agreement between servers. `example` is a token ID, and `npm run
-  verify` checks that its stored message and seed encode to the registered
-  calldata. Use the `chat-answer` preview, without `manualReturn`.
+  mode (`chat.label`, `chat.example`, `chat.hint`, and `chat.maxBytes`, plus
+  optional `chat.tokenizer: "chatevm"` for a live token meter), the site replays
+  the visitor's words with a random seed. Both reads need the same agreement
+  between servers. `example` is a token ID, and `npm run verify` checks that
+  its stored message and seed encode to the registered calldata and return the
+  stored reply. Use the `chat-answer` preview, without `manualReturn`.
 
 Verify types and limits against the deployed contract source. For example, the
 text limits come from `FeatureExtraction.extract` in [HELLO WORLD COMPUTER's

@@ -1,5 +1,5 @@
 import type { PreparedCallTarget, ReturnShape } from "./types";
-import { decodePreview } from "./preview";
+import { isValidReturnShape } from "./preview";
 
 // Ethereum mainnet endpoints. The quorum below requires at least two to agree.
 // Some entries decode an image inside the EVM and need more than 50M gas.
@@ -483,7 +483,7 @@ export async function performCall(entry: PreparedCallTarget): Promise<CallResult
     };
     // The providers already agree on the complete payload. Validate its shape
     // once, after the agreement check and the quorum check pass.
-    if (entry.call.returnShape && !decodePreview({ kind: entry.call.returnShape }, returned.bytes)) {
+    if (entry.call.returnShape && !isValidReturnShape(entry.call.returnShape, returned.bytes)) {
       return { ...returned, status: "invalid-output", expectedShape: entry.call.returnShape };
     }
     return returned;

@@ -33,7 +33,6 @@
       "label": "TOKEN ID",
       "example": "14",
       "hint": "Enter the ID of a minted token, from 0 to 9999. The site reads its stored message and seed, runs the model again, and checks that the reply matches.",
-      "maxBytes": 160,
       "token": {
         "address": "0x7fd726F759d6c58C2309CAC1cdD2bCA22A33B3e7",
         "selector": "0x53556559",
@@ -42,7 +41,9 @@
       "chat": {
         "label": "MESSAGE",
         "example": "what do you dream about?",
-        "hint": "Type about seven words or fewer. The site picks a random seed and asks the model. The contract turns away a message longer than 12 tokens."
+        "hint": "Type up to 12 tokens (about seven words). The site picks a random seed and asks the model.",
+        "maxBytes": 160,
+        "tokenizer": "chatevm"
       }
     }
   },
