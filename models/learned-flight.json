@@ -1,0 +1,58 @@
+{
+  "slug": "learned-flight",
+  "title": "LEARNED FLIGHT",
+  "author": "Gareth Oyston",
+  "year": 2026,
+  "month": 12,
+  "address": "0x9fa4c2D31CBC7Cd286aE7033Ec23873486dFaCae",
+  "facts": [
+    [
+      "TYPE",
+      "feed-forward network, one shared by every token: 10 inputs, 8 hidden units, 2 outputs (MLP)"
+    ],
+    [
+      "SIZE",
+      "106 whole-number weights: 80 input weights, 16 output weights and 10 biases"
+    ],
+    [
+      "STORAGE",
+      "bytecode; the weights are constants in the contract's code, as signed bytes"
+    ],
+    [
+      "TRAINING",
+      "trained off-chain by trial and selection to hold a flock together, moving and on course"
+    ],
+    [
+      "OUTPUT",
+      "one flight per token as an SVG: the paths of 32 flyers over 64 steps, coloured by speed"
+    ]
+  ],
+  "description": "Learned Flight is 106 flights flown by one small neural network. Ten inputs, eight hidden units, two outputs and 106 whole-number weights, trained off-chain by trial and selection to hold a flock together and on course, then written into the contract as constants. A token's seed sets where the flock starts, where it is heading, and two circles that are never drawn. Ethereum flies 32 flyers for 64 steps and returns their paths as an SVG, coloured by speed.",
+  "call": {
+    "calldata": "0x3a11e5510000000000000000000000000000000000000000000000000000000000000001",
+    "expectedReturnBytes": 65184,
+    "note": "flightOf(tokenId) runs the same network for all 32 flyers at every one of 64 steps inside Ethereum, then draws their paths and returns the flight as an SVG string.",
+    "input": {
+      "kind": "uint",
+      "label": "TOKEN ID",
+      "example": "1",
+      "hint": "Enter a token ID from 1 to 106. Only minted and revealed tokens return a flight; the call reverts for the others.",
+      "word": 0,
+      "max": "106"
+    },
+    "manualReturn": "svg"
+  },
+  "preview": {
+    "kind": "svg"
+  },
+  "links": [
+    {
+      "label": "SITE",
+      "url": "https://www.learnedflight.com"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x9fa4c2D31CBC7Cd286aE7033Ec23873486dFaCae"
+    }
+  ]
+}
