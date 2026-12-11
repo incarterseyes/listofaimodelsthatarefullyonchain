@@ -1,0 +1,58 @@
+{
+  "slug": "byzantine",
+  "title": "BYZANTINE",
+  "author": "Gareth Oyston",
+  "year": 2026,
+  "month": 12,
+  "address": "0x0915d9d0404F3F9bA88b4E9ED32fd4B217b264db",
+  "facts": [
+    [
+      "TYPE",
+      "one network per client: 5 inputs, two hidden layers of 8 units, 1 output (MLP)"
+    ],
+    [
+      "SIZE",
+      "129 weights per client, 100 clients: 12,900 whole numbers between -128 and 127"
+    ],
+    [
+      "STORAGE",
+      "data contracts (SSTORE2); int8 weights, whose SHA-256 is fixed in the collection's own code"
+    ],
+    [
+      "TRAINING",
+      "trained off-chain in Python from a fixed seed; 80 clients honest, 20 poisoned"
+    ],
+    [
+      "OUTPUT",
+      "one 46x46 mosaic per token as an SVG, drawn tarnished when the rule rejects that token's client"
+    ]
+  ],
+  "description": "Byzantine holds the weights of 100 clients from one round of federated learning. Eighty trained honestly and twenty were poisoned, and the contract is not told which. Each client's 129 numbers live in a data contract, and Ethereum runs that client's network over a 46-by-46 mosaic to draw the token. The contract also applies the aggregation rule itself: a coordinate-wise median, each client's distance from it, and rejection beyond six times the median deviation. Rejected tokens are drawn tarnished.",
+  "call": {
+    "calldata": "0xc87b56dd0000000000000000000000000000000000000000000000000000000000000013",
+    "expectedReturnBytes": 7424,
+    "note": "tokenURI(tokenId) runs that token's client network over every tile of the mosaic inside Ethereum, and applies the aggregation rule over all revealed clients to decide trusted or tarnished.",
+    "input": {
+      "kind": "uint",
+      "label": "TOKEN ID",
+      "example": "19",
+      "hint": "Enter a token ID from 1 to 100. Revealed tokens return a mosaic; unrevealed ones return a placeholder, and the call reverts for tokens not yet minted.",
+      "word": 0,
+      "max": "100"
+    },
+    "manualReturn": "token-uri"
+  },
+  "preview": {
+    "kind": "token-uri"
+  },
+  "links": [
+    {
+      "label": "SITE",
+      "url": "https://www.byzantinefault.art"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x0915d9d0404F3F9bA88b4E9ED32fd4B217b264db"
+    }
+  ]
+}

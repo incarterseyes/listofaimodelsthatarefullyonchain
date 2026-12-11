@@ -24,4 +24,5 @@ its date evidence here.
 | perception-chamber-canary | 2026-09 | [Creation transaction: 2026-09-17](https://eth.blockscout.com/tx/0x3315b2554a0b9ce928ee297371ef2d611095057a4dbdc0d249b87aad1bd11144) |
 | face-to-face | 2026-11 | [Creation transaction: 2026-11-25](https://eth.blockscout.com/tx/0xb4b508a128452e5e727573c65090abf7e5880326bc6b865b3009c73edf1e63d2) |
 | federation | 2026-12 | [Creation transaction: 2026-12-07](https://eth.blockscout.com/tx/0x4544873fbb74a3c8fe89018be2297ab5059300470949d0154c69a3d1ee999e10) |
+| byzantine | 2026-12 | [Creation transaction: 2026-12-09](https://eth.blockscout.com/tx/0x4461182b79847833e085b48444c2c60a4585c03cfa924738a6e53c8b3ba7b204) |
 | chatevm | 2026-12 | [Creation transaction: 2026-12-10](https://eth.blockscout.com/tx/0xffad1003c182b5797e446ee79fb0e51d3426684af3edb6027e6f929ced81f080) |
