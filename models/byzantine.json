@@ -1,0 +1,57 @@
+{
+  "slug": "byzantine",
+  "title": "BYZANTINE",
+  "author": "Gareth Oyston",
+  "year": 2026,
+  "month": 12,
+  "address": "0x0915d9d0404F3F9bA88b4E9ED32fd4B217b264db",
+  "facts": [
+    [
+      "TYPE",
+      "one network per client: 5 inputs, two hidden layers of 8 units, 1 output (MLP)"
+    ],
+    [
+      "SIZE",
+      "129 weights per client, 100 clients: 12,900 whole numbers between -128 and 127"
+    ],
+    [
+      "STORAGE",
+      "data contracts (SSTORE2); int8 weights, whose SHA-256 is fixed in the collection's own code"
+    ],
+    [
+      "TRAINING",
+      "trained off-chain in Python from a fixed seed; 80 clients honest, 20 poisoned"
+    ],
+    [
+      "OUTPUT",
+      "one SVG mosaic per token with a 46×46 tile field and a decorative border"
+    ]
+  ],
+  "description": "Byzantine turns one round of federated learning into 100 mosaics. Eighty clients trained honestly and twenty submitted poisoned weights. The contract must decide which clients to trust from their weights alone. A data contract stores all the weights on Ethereum. For each token, Ethereum runs one client’s network to draw a 23×23 quadrant, then mirrors it three times to form a 46×46 field. Rejected clients’ mosaics look tarnished and have missing tiles.",
+  "call": {
+    "calldata": "0xc87b56dd0000000000000000000000000000000000000000000000000000000000000013",
+    "note": "Choose a token to see its mosaic. Each new reveal can change which clients the contract trusts, so a mosaic can gain or lose tiles.",
+    "input": {
+      "kind": "uint",
+      "label": "TOKEN ID",
+      "example": "19",
+      "hint": "Enter a minted token ID from 1 to 100. Unrevealed tokens show a placeholder.",
+      "word": 0,
+      "max": "100"
+    }
+  },
+  "preview": {
+    "kind": "token-uri",
+    "note": "The contract measures each revealed client’s L1 distance from the coordinate-wise lower median. It rejects distances above the median distance plus six times the median absolute deviation."
+  },
+  "links": [
+    {
+      "label": "SITE",
+      "url": "https://www.byzantinefault.art"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x0915d9d0404F3F9bA88b4E9ED32fd4B217b264db"
+    }
+  ]
+}
