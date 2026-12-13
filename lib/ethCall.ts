@@ -1,5 +1,5 @@
-import type { PreparedCallTarget, ReturnShape } from "./types";
-import { isValidReturnShape } from "./preview";
+import type { PreparedCallTarget, ReturnFormat } from "./types";
+import { decodePreview, type DecodedPreview } from "./preview";
 
 // Ethereum mainnet endpoints. The quorum below requires at least two to agree.
 // Some entries decode an image inside the EVM and need more than 50M gas.
@@ -163,11 +163,11 @@ function isRevert(error: JsonRpcError): boolean {
 type VerifiedResult =
   | { status: "returned"; bytes: Hex; byteLength: number }
   | { status: "empty" }
-  | { status: "mismatch"; actualBytes: number; expectedBytes: number }
   | { status: "no-code" }
   | { status: "reverted"; reason: string };
 
 type ReturnedResult = Extract<VerifiedResult, { status: "returned" }> & {
+  decoded?: DecodedPreview;
   blockNumber: Hex;
   providers: number;
   // Endpoints that agreed on the block and the bytecode but refused to run the
@@ -177,7 +177,7 @@ type ReturnedResult = Extract<VerifiedResult, { status: "returned" }> & {
 
 type InvalidOutputResult = Omit<ReturnedResult, "status"> & {
   status: "invalid-output";
-  expectedShape: ReturnShape;
+  expectedShape: ReturnFormat["kind"];
 };
 
 export type CallResult =
@@ -266,17 +266,6 @@ async function verifyEndpoint(
   }
 
   const byteLength = (data.length - 2) / 2;
-  if (entry.call.expectedReturnBytes !== undefined && byteLength !== entry.call.expectedReturnBytes) {
-    return {
-      blockHash,
-      code,
-      result: {
-        status: "mismatch",
-        actualBytes: byteLength,
-        expectedBytes: entry.call.expectedReturnBytes,
-      },
-    };
-  }
   return {
     blockHash,
     code,
@@ -288,8 +277,6 @@ function outcomeKey(result: VerifiedResult): string {
   switch (result.status) {
     case "returned":
       return `returned:${result.bytes.toLowerCase()}`;
-    case "mismatch":
-      return `mismatch:${result.actualBytes}:${result.expectedBytes}`;
     case "reverted":
       return "reverted";
     default:
@@ -301,7 +288,12 @@ function byteCount(count: number): string {
   return count === 1 ? "1 byte" : `${count} bytes`;
 }
 
-const SHAPE_NAMES: Record<ReturnShape, string> = {
+const SHAPE_NAMES: Record<ReturnFormat["kind"], string> = {
+  "grayscale-image": "a grayscale image",
+  fields: "the declared fields",
+  logits: "token scores",
+  words: "ABI words",
+  perceptron: "perceptron weights",
   text: "program text",
   svg: "an SVG image",
   "token-uri": "token metadata with an embedded image",
@@ -325,8 +317,6 @@ function summarizeOutcome(result: VerifiedResult): string {
     }
     case "empty":
       return "returned no bytes";
-    case "mismatch":
-      return `returned ${byteCount(result.actualBytes)}, but the entry expects ${byteCount(result.expectedBytes)}`;
     case "no-code":
       return "reported no contract code";
     case "reverted":
@@ -481,10 +471,12 @@ export async function performCall(entry: PreparedCallTarget): Promise<CallResult
       providers: quorum.length,
       ...(refusals.length > 0 ? { refusals } : {}),
     };
-    // The providers already agree on the complete payload. Validate its shape
-    // once, after the agreement check and the quorum check pass.
-    if (entry.call.returnShape && !isValidReturnShape(entry.call.returnShape, returned.bytes)) {
-      return { ...returned, status: "invalid-output", expectedShape: entry.call.returnShape };
+    if (entry.preview) {
+      const decoded = decodePreview(entry.preview, returned.bytes);
+      if (!decoded) {
+        return { ...returned, status: "invalid-output", expectedShape: entry.preview.kind };
+      }
+      returned.decoded = decoded;
     }
     return returned;
   }
@@ -497,8 +489,7 @@ export interface CallDescription {
   details?: string[];
 }
 
-// The one source of the visitor-facing text for every outcome. The browser
-// button and scripts/verify-models.ts both use it.
+// Detailed diagnostics for maintainers running npm run verify.
 export function describeResult(result: CallResult): CallDescription {
   switch (result.status) {
     case "returned":
@@ -511,11 +502,6 @@ export function describeResult(result: CallResult): CallDescription {
       };
     case "empty":
       return { ok: false, message: "failed: the call returned no bytes." };
-    case "mismatch":
-      return {
-        ok: false,
-        message: `failed: the call returned ${byteCount(result.actualBytes)}, but the entry expects ${byteCount(result.expectedBytes)}.`,
-      };
     case "invalid-output":
       return {
         ok: false,

@@ -14,9 +14,8 @@ Verify every address and claim against a live node or verified source.
 
 ## Tooling
 
-- **RPCs**: the repo's `RPC_URLS` in `lib/ethCall.ts`. Quorum: ≥2
-  endpoints agree byte-for-byte. Call them with raw JSON-RPC via curl
-  (`eth_call`, `eth_getCode`). Raw byte length = `(len(hex) - 2) / 2`.
+- Use the repo's `RPC_URLS` in `lib/ethCall.ts`. At least two endpoints
+  must agree on the same block, contract code and result.
 - **Keccak** (selectors, calldata, EIP-55): foundry `cast` or any keccak
   library. Validate once: `tokenURI(uint256)` → `0xc87b56dd`.
 - **Verified source**: Etherscan v2 API (needs `ETHERSCAN_API_KEY`):
@@ -44,11 +43,10 @@ with every gate backed by evidence:
    and runs in the browser) — the entry states which. For client
    execution, grep the onchain script for `fetch(`, `XMLHttpRequest`,
    `importScripts`, URLs; a live offchain dependency fails.
-5. **Reproducible call**: replay the call on the repo's RPCs; record the
-   raw byte length where ≥2 agree byte-for-byte.
-   - **Mutable-state trap**: state a third party can change (burnable
-     tokens, swappable renderers) breaks `expectedReturnBytes` later. Pin
-     a locked contract or pass the state in calldata.
+5. **Reproducible call**: replay the call on the repo's RPCs. Confirm the
+   response decodes with the selected preview. Its size may change over time.
+   - Prefer a stable example. A token that can be burned may stop returning
+     a result altogether.
    - **Gas caps**: some endpoints cap `eth_call` gas ("out of gas",
      -32000). ≥2 agreeing still passes; note the capped one in
      `call.note`.
@@ -73,7 +71,7 @@ On `FAILS` or `NEEDS-INFO`, report and stop.
 3. Run the `simplified-technical-english-asd-ste100` skill on
    `description`, `call.note`, and `preview.note` drafts.
 4. Re-derive `calldata` programmatically right before writing — never
-   from a paste. `expectedReturnBytes` = the Phase 1 measurement.
+   from a paste.
 5. Pick the `preview.kind` for the return type; omit `preview` when
    nothing shows the return honestly, and say why in the PR body.
 6. **Approval gate**: present the draft JSON, date-evidence row, and Phase 1

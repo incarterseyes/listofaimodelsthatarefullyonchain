@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { decodePreview, type DecodedPreview } from "@/lib/preview";
+import { useEffect, useRef, useState } from "react";
+import type { DecodedPreview } from "@/lib/preview";
 import type { OutputPreview as OutputPreviewSpec } from "@/lib/types";
 import type { CallResult } from "@/lib/ethCall";
+import { runError } from "@/lib/runMessages";
 import { SimpleTable } from "./SimpleTable";
 
 const BITMAP_DATA_URI = /^data:image\/(gif|bmp|png|webp);/i;
@@ -138,7 +139,7 @@ type PlayState =
   | { phase: "idle" }
   | { phase: "loading" }
   | { phase: "failed"; message: string }
-  | { phase: "ready"; html: string; message: string };
+  | { phase: "ready"; html: string };
 
 function PlaySection({
   slug,
@@ -159,26 +160,22 @@ function PlaySection({
       result = await performCall({
         slug,
         address,
-        call: { calldata: play.calldata, note: "", returnShape: "html-page" },
+        call: { calldata: play.calldata, note: "" },
+        preview: { kind: "html-page" },
       });
-    } catch (error) {
-      setState({
-        phase: "failed",
-        message: error instanceof Error ? error.message : String(error),
-      });
+    } catch {
+      setState({ phase: "failed", message: "Couldn’t load the game. Please try again." });
       return;
     }
-    const { describeResult } = await import("@/lib/ethCall");
-    const described = describeResult(result);
-    const decoded =
-      result.status === "returned"
-        ? decodePreview({ kind: "html-page" }, result.bytes)
-        : null;
-    if (!described.ok || !decoded || decoded.kind !== "html") {
-      setState({ phase: "failed", message: described.message });
+    if (result.status !== "returned") {
+      setState({ phase: "failed", message: runError(result) });
       return;
     }
-    setState({ phase: "ready", html: decoded.html, message: described.message });
+    if (result.decoded?.kind !== "html") {
+      setState({ phase: "failed", message: "Couldn’t read the game." });
+      return;
+    }
+    setState({ phase: "ready", html: result.decoded.html });
   }
 
   return (
@@ -206,7 +203,7 @@ function PlaySection({
           <p className="call-status call-status-failed">{state.message}</p>
         )}
         {state.phase === "ready" && (
-          <p className="call-status call-status-passed">{state.message}</p>
+          <span className="sr-only">Game ready.</span>
         )}
       </div>
       {state.phase === "ready" && (
@@ -235,35 +232,22 @@ function HtmlPreview({
 
 export function OutputPreview({
   spec,
-  bytes,
+  decoded,
   slug,
   address,
 }: {
   spec: OutputPreviewSpec;
-  bytes: string;
+  decoded: DecodedPreview;
   slug: string;
   address: `0x${string}`;
 }) {
-  const decoded = useMemo(() => decodePreview(spec, bytes), [spec, bytes]);
-
-  if (!decoded) {
-    return (
-      <div className="output-preview">
-        <p className="preview-note">
-          The site cannot show a preview. The returned bytes do not match the
-          output format that this entry expects.
-        </p>
-      </div>
-    );
-  }
-
   const isPixelatedBitmap =
     decoded.kind === "figure" && BITMAP_DATA_URI.test(decoded.src);
 
   return (
     <div className="output-preview">
       <p className="section-kicker preview-heading">
-        DECODED OUTPUT · {decoded.heading}
+        {decoded.heading}
       </p>
       {decoded.kind === "text" ? (
         decoded.text === "" ? (
@@ -305,7 +289,7 @@ export function OutputPreview({
                 : "preview-image"
             }
             src={decoded.src}
-            alt={`Decoded onchain output${decoded.caption ? `: ${decoded.caption}` : ""}`}
+            alt={`Model output${decoded.caption ? `: ${decoded.caption}` : ""}`}
           />
           {decoded.caption && (
             <p className="preview-caption">{decoded.caption}</p>
@@ -313,7 +297,7 @@ export function OutputPreview({
         </>
       ) : (
         <SimpleTable
-          caption={`Decoded output: ${decoded.heading}`}
+          caption={`Model output · ${decoded.heading}`}
           header={decoded.header}
           rows={decoded.rows}
           firstColumnHeader

@@ -20,14 +20,13 @@
     ],
     [
       "OUTPUT",
-      "32×32 grayscale image, 1,024 bytes"
+      "32×32 grayscale image"
     ]
   ],
   "description": "Artificial After All is a family of 256 contracts created by a single factory contract on Ethereum. Each one packs a starting seed and a tightly compressed image-generating neural network straight into its own bytecode. Calling a contract runs that network inside Ethereum and builds a 32×32 grayscale image from scratch, with no pixels stored anywhere. The address on this page points to one of those 256 contracts.",
   "call": {
     "calldata": "0xcb95aabc",
-    "expectedReturnBytes": 1088,
-    "note": "artificial() runs the network inside Ethereum and returns 1,024 grayscale pixels (1,088 bytes total, including 64 bytes of standard Ethereum formatting)."
+    "note": "See the 32×32 image this network draws from its stored seed."
   },
   "preview": {
     "kind": "grayscale-image",

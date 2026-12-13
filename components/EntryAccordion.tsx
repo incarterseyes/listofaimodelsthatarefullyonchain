@@ -57,13 +57,7 @@ export function EntryAccordion({
               </a>
             ))}
           </div>
-          <div className="live-check-section">
-            <div className="live-check-header">
-              <h3 className="section-kicker">LIVE CHECK</h3>
-              <span className="live-check-meta">
-                PUBLIC ETHEREUM SERVERS · MAINNET
-              </span>
-            </div>
+          <div className="model-run">
             <CallContractButton
               target={{
                 slug: entry.slug,

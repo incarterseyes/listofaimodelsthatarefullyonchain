@@ -1,12 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { describeResult, type CallResult } from "@/lib/ethCall";
+import type { CallResult } from "@/lib/ethCall";
+import { actionLabel, runError } from "@/lib/runMessages";
 import { prepareCall } from "@/lib/callInput";
 import { inspectChatEvmPrompt } from "@/lib/chatevmTokenizer";
 import {
-  decodeReplayAnswer,
-  decodeTokenRead,
   isChatTarget,
   parseTokenId,
   prepareChatPrompt,
@@ -17,8 +16,6 @@ import {
 import type { CallTarget, PreparedCallTarget } from "@/lib/types";
 import { OutputPreview } from "./OutputPreview";
 
-const TRUNCATE_AT = 202; // "0x" + 200 hex characters
-
 type ChatMode = "token" | "chat";
 
 type UiState =
@@ -27,8 +24,6 @@ type UiState =
   | {
       phase: "done";
       result: CallResult;
-      showPreview: boolean;
-      statusPrefix?: string;
       match?: { ok: boolean; text: string };
     };
 
@@ -53,11 +48,9 @@ export function CallContractButton({ target }: { target: CallTarget }) {
   });
   const [inputError, setInputError] = useState<string | null>(null);
   const [state, setState] = useState<UiState>({ phase: "idle" });
-  const [expanded, setExpanded] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const outputId = `${target.slug}-call-output`;
-  const bytesId = `${outputId}-bytes`;
   const inputId = `${target.slug}-input`;
   const busy = state.phase === "running";
 
@@ -72,7 +65,6 @@ export function CallContractButton({ target }: { target: CallTarget }) {
   function reset() {
     setInputError(null);
     setState({ phase: "idle" });
-    setExpanded(false);
   }
 
   function updateValue(next: string) {
@@ -87,7 +79,6 @@ export function CallContractButton({ target }: { target: CallTarget }) {
   }
 
   async function run() {
-    setExpanded(false);
     const failInput = (error: unknown) => {
       setInputError(error instanceof Error ? error.message : String(error));
       inputRef.current?.focus();
@@ -103,13 +94,8 @@ export function CallContractButton({ target }: { target: CallTarget }) {
         return failInput(error);
       }
       setInputError(null);
-      setState({
-        phase: "running",
-        status: chatTarget
-          ? "asking the model on public Ethereum servers…"
-          : "asking public Ethereum servers…",
-      });
-      setState({ phase: "done", result: await runEthCall(prepared), showPreview: true });
+      setState({ phase: "running", status: chatTarget ? "Waiting for a reply…" : "Loading…" });
+      setState({ phase: "done", result: await runEthCall(prepared) });
       return;
     }
 
@@ -123,56 +109,30 @@ export function CallContractButton({ target }: { target: CallTarget }) {
     }
 
     setInputError(null);
-    setState({ phase: "running", status: `reading token ${tokenLabel}'s stored message and seed…` });
+    setState({ phase: "running", status: `Reading token ${tokenLabel}…` });
     const read = await runEthCall(readTarget);
     if (read.status !== "returned") {
-      setState({ phase: "done", result: read, showPreview: false, statusPrefix: `Could not read token ${tokenLabel}. ` });
+      setState({ phase: "done", result: read });
       return;
     }
-    const stored = decodeTokenRead(read.bytes);
-    if (!stored) {
-      setState({
-        phase: "done",
-        result: { ...read, status: "invalid-output", expectedShape: "chat-exchange" },
-        showPreview: false,
-        statusPrefix: `Could not read token ${tokenLabel}. `,
-      });
+    const stored = read.decoded;
+    if (stored?.kind !== "chat") {
+      setState({ phase: "done", result: { ...read, status: "invalid-output", expectedShape: "chat-exchange" } });
       return;
     }
 
-    setState({ phase: "running", status: "running the model again on public Ethereum servers…" });
+    setState({ phase: "running", status: "Replaying the message…" });
     const result = await runEthCall(prepareTokenReplay(chatTarget, stored));
     let match: { ok: boolean; text: string } | undefined;
-    if (result.status === "returned") {
-      const answer = decodeReplayAnswer(result.bytes);
-      if (answer) {
-        match = answer.reply === stored.reply
-          ? { ok: true, text: `MATCH: running the model again gives exactly the reply token ${tokenLabel} stores.` }
-          : { ok: false, text: `NO MATCH: token ${tokenLabel} stores "${stored.reply}", but the model replied "${answer.reply}".` };
-      }
+    if (result.status === "returned" && result.decoded?.kind === "chat") {
+      match = result.decoded.reply === stored.reply
+        ? { ok: true, text: `This matches the reply saved on token ${tokenLabel}.` }
+        : { ok: false, text: `Token ${tokenLabel} originally replied “${stored.reply}”.` };
     }
-    setState({ phase: "done", result, showPreview: true, match });
+    setState({ phase: "done", result, match });
   }
 
-  let statusClassName = "call-status call-status-pending";
-  let statusMessage: string | null = null;
-  let observations: string[] | null = null;
-  let rawResult: Extract<CallResult, { status: "returned" | "invalid-output" }> | null = null;
-
-  if (state.phase === "running") {
-    statusMessage = state.status;
-  } else if (state.phase === "done") {
-    const described = describeResult(state.result);
-    statusMessage = `${state.statusPrefix ?? ""}${described.message}`;
-    observations = described.details ?? null;
-    if (described.ok) statusClassName = "call-status call-status-passed";
-    else if (state.result.status === "unconfirmed") statusClassName = "call-status call-status-warn";
-    else statusClassName = "call-status call-status-failed";
-    if (state.result.status === "returned" || state.result.status === "invalid-output") {
-      rawResult = state.result;
-    }
-  }
-
+  const result = state.phase === "done" ? state.result : null;
   const inputMode =
     (chatTarget && mode === "token") ||
     (target.call.input?.kind === "uint" && !target.call.input.allowHex)
@@ -180,9 +140,9 @@ export function CallContractButton({ target }: { target: CallTarget }) {
       : "text";
 
   const submitLabel = busy
-    ? "CHECKING…"
+    ? "LOADING…"
     : !chatTarget
-      ? "RUN CHECK"
+      ? actionLabel(target.preview?.kind)
       : mode === "token"
         ? "REPLAY TOKEN"
         : "ASK THE MODEL";
@@ -332,7 +292,10 @@ export function CallContractButton({ target }: { target: CallTarget }) {
         aria-atomic="true"
         aria-busy={busy}
       >
-        {statusMessage && <p className={statusClassName}>{statusMessage}</p>}
+        {state.phase === "running" && <p className="call-status call-status-pending">{state.status}</p>}
+        {result && (result.status === "returned"
+          ? <span className="sr-only">Result ready.</span>
+          : <p className="call-status call-status-failed">{runError(result)}</p>)}
         {state.phase === "done" && state.match && (
           <p className={state.match.ok ? "call-status call-status-passed" : "call-status call-status-failed"}>
             {state.match.text}
@@ -340,66 +303,20 @@ export function CallContractButton({ target }: { target: CallTarget }) {
         )}
       </div>
 
-      {state.phase === "done" && state.showPreview && rawResult?.status === "returned" && target.preview && (
-        <OutputPreview
-          spec={target.preview}
-          bytes={rawResult.bytes}
-          slug={target.slug}
-          address={target.address}
-        />
-      )}
-
-      {rawResult &&
-        (() => {
-          const isLong = rawResult.bytes.length > TRUNCATE_AT;
-          const visibleBytes =
-            expanded || !isLong
-              ? rawResult.bytes
-              : `${rawResult.bytes.slice(0, TRUNCATE_AT)}…`;
-          const hiddenBytes = Math.max(
-            0,
-            (rawResult.bytes.length - TRUNCATE_AT) / 2,
-          );
-
-          return (
-            <p
-              className={
-                rawResult.status === "returned"
-                  ? "raw-bytes-line is-returned"
-                  : "raw-bytes-line"
-              }
-            >
-              <span className="sr-only">Returned bytes: </span>
-              <span id={bytesId}>{visibleBytes}</span>
-              {isLong && (
-                <>
-                  {" "}
-                  <button
-                    className="raw-bytes-toggle"
-                    type="button"
-                    aria-expanded={expanded}
-                    aria-controls={bytesId}
-                    aria-label={
-                      expanded
-                        ? "Collapse returned bytes"
-                        : `Show all ${rawResult.byteLength} returned bytes`
-                    }
-                    onClick={() => setExpanded((current) => !current)}
-                  >
-                    [{expanded ? "collapse" : `+${hiddenBytes} bytes`}]
-                  </button>
-                </>
-              )}
-            </p>
-          );
-        })()}
-
-      {observations && (
-        <ul className="rpc-observations">
-          {observations.map((observation, index) => (
-            <li key={`${index}-${observation}`}>{observation}</li>
-          ))}
-        </ul>
+      {result?.status === "returned" && (
+        result.decoded && target.preview ? (
+          <OutputPreview
+            spec={target.preview}
+            decoded={result.decoded}
+            slug={target.slug}
+            address={target.address}
+          />
+        ) : (
+          <details className="raw-result">
+            <summary>View result</summary>
+            <code>{result.bytes}</code>
+          </details>
+        )
       )}
     </form>
   );

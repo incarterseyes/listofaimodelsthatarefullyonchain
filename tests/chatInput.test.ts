@@ -4,7 +4,6 @@ import { abiWord } from "@/lib/abiReturn";
 import { inspectChatEvmPrompt, sanitizeChatEvm } from "@/lib/chatevmTokenizer";
 import {
   decodeReplay,
-  decodeTokenRead,
   encodeReplay,
   isChatTarget,
   prepareChatPrompt,
@@ -13,7 +12,7 @@ import {
   type ChatTarget,
 } from "@/lib/chatInput";
 import { loadModels, parseModelEntry } from "@/lib/models";
-import { isValidReturnShape } from "@/lib/preview";
+import { decodePreview } from "@/lib/preview";
 
 function chatevm(): ChatTarget {
   const entry = loadModels().find((entry) => entry.slug === "chatevm");
@@ -48,19 +47,21 @@ test("TOKEN mode reads the example token and replays it as the registered call",
   const read = prepareTokenRead(entry, " 14 ");
   assert.equal(read.address, entry.call.input.token.address);
   assert.equal(read.call.calldata, `0x53556559${abiWord(14n)}`);
-  assert.equal(read.call.returnShape, "chat-exchange");
-  assert.equal(isValidReturnShape("chat-exchange", TOKEN_14), true);
+  assert.equal(read.preview?.kind, "chat-exchange");
 
-  const exchange = decodeTokenRead(TOKEN_14);
+  const exchange = decodePreview({ kind: "chat-exchange" }, TOKEN_14);
+  assert.ok(exchange?.kind === "chat");
   assert.deepEqual(exchange, {
+    kind: "chat",
+    heading: "REPLY",
     read: "the model is the canvas",
     reply: "bread. it is arithmetic you can eat.",
     seed: "0x4c6ea9c59151bb2fe32f904b688b489031dc51e097247e8319104bb2847ebee1",
   });
-  const replay = prepareTokenReplay(entry, exchange!);
+  const replay = prepareTokenReplay(entry, exchange);
   assert.equal(replay.address, entry.address);
   assert.equal(replay.call.calldata, entry.call.calldata.toLowerCase());
-  assert.equal(replay.call.expectedReturnBytes, 288);
+  assert.equal(replay.preview?.kind, "chat-answer");
 });
 
 test("TOKEN mode rejects bad IDs and malformed stored exchanges", () => {
@@ -68,9 +69,8 @@ test("TOKEN mode rejects bad IDs and malformed stored exchanges", () => {
   assert.throws(() => prepareTokenRead(entry, "10000"), /from 0 to 9999/);
   assert.throws(() => prepareTokenRead(entry, "0x0e"), /digits only/);
   assert.throws(() => prepareTokenRead(entry, "-1"), /digits only/);
-  assert.equal(decodeTokenRead(`${TOKEN_14}${abiWord(0n)}`), null);
-  assert.equal(decodeTokenRead(`0x${abiWord(128n)}${TOKEN_14.slice(66)}`), null);
-  assert.equal(isValidReturnShape("chat-exchange", `${TOKEN_14}${abiWord(0n)}`), false);
+  assert.equal(decodePreview({ kind: "chat-exchange" }, `${TOKEN_14}${abiWord(0n)}`), null);
+  assert.equal(decodePreview({ kind: "chat-exchange" }, `0x${abiWord(128n)}${TOKEN_14.slice(66)}`), null);
 });
 
 test("ChatEVM tokenizer mirrors sanitize, BPE token counts, and contract revert limits", () => {
@@ -114,7 +114,7 @@ test("CHAT mode replays the visitor's words with the given seed and enforces tok
   const seed = `0x${"11".repeat(32)}`;
   const prepared = prepareChatPrompt(entry, "tell me a joke", seed);
   assert.equal(prepared.address, entry.address);
-  assert.equal(prepared.call.returnShape, "chat-answer");
+  assert.equal(prepared.preview?.kind, "chat-answer");
   const decoded = decodeReplay(prepared.call.calldata);
   assert.equal(new TextDecoder().decode(decoded!.prompt), "tell me a joke");
   assert.equal(decoded!.seed, seed);
@@ -130,14 +130,15 @@ test("CHAT mode replays the visitor's words with the given seed and enforces tok
   assert.throws(() => prepareChatPrompt(entry, "hi", "0x1234"), /32 bytes/);
 });
 
-test("CHAT mode keeps the exact size check when it repeats the registered call", () => {
+test("CHAT mode uses the same reply format when it repeats the registered call", () => {
   const entry = chatevm();
   const prepared = prepareChatPrompt(
     entry,
     "the model is the canvas",
     "0x4c6ea9c59151bb2fe32f904b688b489031dc51e097247e8319104bb2847ebee1",
   );
-  assert.equal(prepared.call.expectedReturnBytes, 288);
+  assert.equal(prepared.call.calldata, entry.call.calldata);
+  assert.equal(prepared.preview?.kind, "chat-answer");
 });
 
 test("registry validation rejects chat inputs that drift from their rules", () => {
@@ -149,8 +150,6 @@ test("registry validation rejects chat inputs that drift from their rules", () =
     ["overlong chat example", (entry) => { entry.call.input.chat.example = "one two three four five six seven eight nine ten eleven twelve thirteen"; }, /invalid chat example/],
     ["token max overflow", (entry) => { entry.call.input.token.max = (1n << 256n).toString(); }, /fit in uint256/],
     ["preview", (entry) => { entry.preview = { kind: "words" }; }, /chat-answer preview/],
-    ["manualReturn", (entry) => { entry.call.manualReturn = "text"; }, /matching preview kind/],
-    ["too short expectedReturnBytes", (entry) => { entry.call.expectedReturnBytes = 160; }, /at least 192 bytes/],
   ];
   for (const [name, change, error] of variants) {
     const entry = structuredClone(base);

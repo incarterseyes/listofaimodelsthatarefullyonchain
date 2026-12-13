@@ -1,10 +1,8 @@
-import type { OutputPreview, ReturnShape } from "./types";
+import type { ReturnFormat } from "./types";
 import { bytesToHex, decodeChatAnswer, decodeChatExchange, decodeMarketState, decodeStringReturn, hexToBytes, wordAt } from "./abiReturn";
 import { decodeBrain025, INPUT_NAMES, SLOT_BYTES } from "./brain025";
 
-// Decodes the returned bytes of a passed live check as the entry's preview
-// declares. The live check uses it once, after the RPC endpoints agree, to
-// validate custom output. The page uses it again to show the preview.
+// Decode once, after the endpoints agree, for both the CLI and the browser.
 // Malformed output returns null and does not throw.
 
 export type DecodedPreview =
@@ -55,7 +53,7 @@ export type DecodedPreview =
       heading: string;
       read: string;
       reply: string;
-      seed: string;
+      seed: `0x${string}`;
     };
 
 function wordHex(bytes: Uint8Array, index: number): string {
@@ -70,7 +68,7 @@ function base64Encode(text: string): string {
 }
 
 export function decodePreview(
-  preview: OutputPreview,
+  preview: ReturnFormat,
   hex: string,
 ): DecodedPreview | null {
   const bytes = hexToBytes(hex);
@@ -101,22 +99,17 @@ export function decodePreview(
 
     case "fields": {
       if (bytes.length !== preview.fields.length * 32) return null;
-      const rows = preview.fields.map(({ label, type }, index): [string, string] => {
+      const rows: [string, string][] = [];
+      for (const [index, { label, type }] of preview.fields.entries()) {
         const raw = wordAt(bytes, index * 32);
+        if (type === "bool" && raw > 1n) return null;
+        if (type === "uint8" && raw > 255n) return null;
         const value = type === "int256" ? BigInt.asIntN(256, raw) : raw;
-        const text =
-          type === "bool"
-            ? value === 1n
-              ? "true"
-              : value === 0n
-                ? "false"
-                : `not true or false (${value})`
-            : value.toString();
-        return [label, text];
-      });
+        rows.push([label, type === "bool" ? String(value === 1n) : value.toString()]);
+      }
       return {
         kind: "rows",
-        heading: "FIELDS",
+        heading: "RESULT",
         header: ["FIELD", "VALUE"],
         rows,
       };
@@ -127,7 +120,7 @@ export function decodePreview(
       // then one 32-byte word per logit.
       if (bytes.length < 96 || bytes.length % 32 !== 0) return null;
       const count = wordAt(bytes, 32);
-      if (count > 1_000_000n || bytes.length !== 64 + Number(count) * 32) {
+      if (wordAt(bytes, 0) !== 32n || count > 1_000_000n || bytes.length !== 64 + Number(count) * 32) {
         return null;
       }
       const logits = Array.from({ length: Number(count) }, (_, index) => ({
@@ -166,7 +159,7 @@ export function decodePreview(
       // do not load external resources that it names.
       return {
         kind: "figure",
-        heading: "ONCHAIN SVG",
+        heading: "IMAGE",
         src: `data:image/svg+xml;base64,${base64Encode(svg)}`,
       };
     }
@@ -195,14 +188,14 @@ export function decodePreview(
       }
       return {
         kind: "figure",
-        heading: "ONCHAIN TOKEN METADATA",
+        heading: "IMAGE",
         src: image,
         caption: typeof record.name === "string" ? record.name : undefined,
       };
     }
     case "text": {
       const text = decodeStringReturn(bytes);
-      return text === null ? null : { kind: "text", heading: "ONCHAIN PROGRAM PART", text };
+      return text === null ? null : { kind: "text", heading: "PROGRAM CODE", text };
     }
     case "perceptron": {
       // ABI dynamic bytes: a 32-byte offset (32), a 32-byte length (834),
@@ -233,9 +226,10 @@ export function decodePreview(
       if (html === null || !/^\s*<!doctype html/i.test(html)) return null;
       return { kind: "html", heading: "ONCHAIN PAGE", html };
     }
+    case "chat-exchange":
     case "chat-answer": {
-      const answer = decodeChatAnswer(bytes);
-      return answer === null ? null : { kind: "chat", heading: "ONCHAIN CHAT REPLY", ...answer };
+      const answer = preview.kind === "chat-exchange" ? decodeChatExchange(bytes) : decodeChatAnswer(bytes);
+      return answer === null ? null : { kind: "chat", heading: "REPLY", ...answer };
     }
     case "market-state": {
       const state = decodeMarketState(bytes);
@@ -253,12 +247,4 @@ export function decodePreview(
       };
     }
   }
-}
-
-export function isValidReturnShape(shape: ReturnShape, hex: string): boolean {
-  if (shape === "chat-exchange") {
-    const bytes = hexToBytes(hex);
-    return bytes !== null && decodeChatExchange(bytes) !== null;
-  }
-  return decodePreview({ kind: shape }, hex) !== null;
 }

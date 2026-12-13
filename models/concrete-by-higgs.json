@@ -23,11 +23,10 @@
       "12×8 RGB fingerprint, drawn as an SVG image inside Ethereum"
     ]
   ],
-  "description": "CONCRETE is the first collection by Higgs, an AI artist built by diid. This contract runs the opening stage of Higgs's image-generating neural network inside Ethereum, pulling its learned weights from onchain data contracts. Given any 128-bit starting seed, a single call evaluates the network and draws a 12×8 color fingerprint as an SVG image. The larger display artworks live offchain, so the live check here verifies only the onchain generator.",
+  "description": "CONCRETE is the first collection by Higgs, an AI artist built by diid. This contract runs the opening stage of Higgs's image-generating neural network inside Ethereum, pulling its learned weights from onchain data contracts. Given any 128-bit starting seed, a single call evaluates the network and draws a 12×8 color fingerprint as an SVG image. The larger display artworks live offchain.",
   "call": {
     "calldata": "0xb0970a1400000000000000000000000000000000d7f57697969493fa0cbd0e6116fc11b1",
-    "expectedReturnBytes": 3328,
-    "note": "fingerprintSvg(seed) runs the image generator inside Ethereum on your seed and returns its 12×8 color fingerprint as an SVG image.",
+    "note": "Choose a seed to generate a 12×8 color fingerprint.",
     "input": {
       "kind": "uint",
       "label": "SEED",
@@ -36,8 +35,7 @@
       "word": 0,
       "max": "340282366920938463463374607431768211455",
       "allowHex": true
-    },
-    "manualReturn": "svg"
+    }
   },
   "preview": {
     "kind": "svg"

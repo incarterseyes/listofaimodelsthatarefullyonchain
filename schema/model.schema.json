@@ -41,7 +41,7 @@
     "description": { "type": "string", "minLength": 1, "maxLength": 700, "pattern": "\\S" },
     "call": {
       "type": "object",
-      "required": ["calldata", "expectedReturnBytes", "note"],
+      "required": ["calldata", "note"],
       "additionalProperties": false,
       "properties": {
         "calldata": {
@@ -49,15 +49,10 @@
           "pattern": "^0x([0-9a-fA-F]{2})*$",
           "description": "Pre-encoded calldata for an eth_call to `address`. The call must return at least one byte."
         },
-        "expectedReturnBytes": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 10000000,
-          "description": "The exact length in bytes of the raw JSON-RPC result, including ABI framing."
-        },
+        "expectedReturnBytes": { "type": "integer", "minimum": 1, "deprecated": true, "description": "Legacy field, ignored. Output size may vary." },
         "note": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S", "description": "What the call computes, for example \"isYingYang() runs the model\"." },
         "input": { "$ref": "#/$defs/callInput" },
-        "manualReturn": { "enum": ["text", "svg", "token-uri", "market-state"], "description": "The output format that the site checks when a custom input can change the result length. The registered example keeps its exact size check." }
+        "manualReturn": { "enum": ["text", "svg", "token-uri", "market-state"], "deprecated": true, "description": "Legacy field, ignored. The preview determines the format for all inputs." }
       }
     },
     "links": {
@@ -77,7 +72,7 @@
       "description": "At most three links, in this order: SITE (the project), ABOUT (a writeup), and CONTRACT (the entry's address on evm.now). CONTRACT is required. See lib/models.ts and CONTRIBUTING.md for the full rules."
     },
     "preview": {
-      "description": "Optional. Declares how to decode the returned bytes. The site shows the decoded result after a live check passes.",
+      "description": "Declares how to decode both the example and custom results.",
       "oneOf": [
         {
           "type": "object",

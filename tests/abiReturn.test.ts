@@ -38,7 +38,7 @@ test("an empty ABI string is valid program text, distinct from a malformed retur
   const empty = `0x${word(32)}${stringData("")}`;
   assert.equal(decodeStringReturn(bytes(empty)), "");
   assert.deepEqual(decodePreview({ kind: "text" }, empty), {
-    kind: "text", heading: "ONCHAIN PROGRAM PART", text: "",
+    kind: "text", heading: "PROGRAM CODE", text: "",
   });
   assert.equal(decodePreview({ kind: "text" }, "0x"), null);
   assert.equal(decodePreview({ kind: "text" }, "0xzz"), null);
@@ -47,7 +47,7 @@ test("an empty ABI string is valid program text, distinct from a malformed retur
 test("program previews return inert text, including source that looks like markup", () => {
   const code = "<script>alert('example')</script>";
   assert.deepEqual(decodePreview({ kind: "text" }, `0x${word(32)}${stringData(code)}`), {
-    kind: "text", heading: "ONCHAIN PROGRAM PART", text: code,
+    kind: "text", heading: "PROGRAM CODE", text: code,
   });
 });
 

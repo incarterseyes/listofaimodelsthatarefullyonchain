@@ -3,30 +3,14 @@
 **Live site: [listofaimodelsthatarefullyonchain.com](https://listofaimodelsthatarefullyonchain.com)**
 
 A registry of neural networks whose weights and code live permanently on
-Ethereum mainnet. The site presents every entry in a unified catalog with
-contract links and live multi-RPC verification that runs directly from your
-browser.
+Ethereum mainnet. Open an entry to run a model, read its code, or see
+its saved state. No wallet is required.
 
-## Live verification
+## Trying a model
 
-Each entry specifies a mainnet contract address, a read-only `eth_call`, and
-the exact expected byte length of the raw result. Verification queries multiple
-public Ethereum mainnet RPC endpoints at the same block hash and requires at
-least two to agree byte-for-byte on both the deployed contract bytecode and the
-call return data.
-
-Multi-RPC quorum proves that anyone can replay the call and obtain identical
-bytes. It does not prove that the deployed bytecode implements the described
-neural network; a human still reviews the verified source code and project
-evidence before an entry is merged.
-
-## Custom inputs
-
-Most entries accept custom inputs. When you expand an entry, the input field is
-pre-filled with its registered example. Edit the input and select **Run check**
-to query Ethereum live, or select **Use example** to restore the registered
-example without sending a request. Invalid inputs are rejected locally before
-any RPC call is made, and editing the input clears the previous result.
+Start with the example or enter your own input. **Use example** resets the
+input without sending a request. Editing the input clears the previous result.
+Your browser sends submitted inputs to public Ethereum servers.
 
 | Model | Custom input |
 | --- | --- |
@@ -39,18 +23,22 @@ any RPC call is made, and editing the input clears the previous result.
 | HELLO WORLD COMPUTER | Lowercase letters and spaces; at most 8 words and 64 bytes |
 | THE MARKET IS TALKING | Block number for saved inputs and mood |
 | remanence | Existing token ID; burned tokens cannot return an image |
+| FEDERATION | Revealed token ID from 1 to 100 |
+| LEARNED FLIGHT | Revealed token ID from 1 to 106 |
+| CHATEVM | A minted token ID to replay or a short message to answer |
 
-`XOR`, `ARTIFICIAL AFTER ALL`, and `FACE TO FACE` take no input. For the three
-browser-runtime entries (`Aragnation`, `I.`, and `THE MARKET IS TALKING`), the
-live check verifies stored onchain program text or saved state rather than
-running the browser renderer. Long inputs can exceed the execution limits of
-public RPC endpoints.
+**View code** shows a stored program part. **View snapshot** reads saved
+market data. **View weights** shows the perceptron and offers a separate
+button to play in a sandboxed frame.
 
-`npm run verify` always checks the registered example against its exact
-`expectedReturnBytes`. Custom inputs can return variable-length outputs; after
-at least two RPC endpoints agree on the block, bytecode, and raw bytes, the
-site validates the ABI framing and decodes the preview. If decoding fails, it
-shows the expected format alongside the raw bytes.
+## Before merging
+
+Review the deployed source, confirm where the weights and program live, and
+inspect the model's output. Run `npm run check` and `npm run verify`.
+The latter runs each example and reports detailed diagnostics. The browser
+and CLI require at least two providers to agree on the same block, contract
+code and result. Both decode the result using the entry's preview format.
+A valid result can change in size as the model or its inputs change.
 
 ## What qualifies
 
@@ -81,7 +69,7 @@ npm run build      # static export to out/
 ```
 
 The app uses Next.js 16 with the App Router and `output: "export"`. There is no
-application server or database; live verification requests go directly from the
+application server or database. Requests go directly from the
 visitor's browser to the public RPC endpoints in
 [`lib/ethCall.ts`](lib/ethCall.ts).
 

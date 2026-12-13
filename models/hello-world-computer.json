@@ -30,8 +30,7 @@
   "description": "Hello World Computer stores, trains, and runs a perceptron, the simplest form of neural network, completely inside Ethereum. Its 1,024 weights live in contract storage and all started at zero. Send the contract a short phrase of up to 64 characters and it answers with a yes/no judgment and a confidence score. Anyone can pay a fee to pose a yes/no question; whenever a question settles, the contract updates its weights onchain and learns from the result.",
   "call": {
     "calldata": "0x189bf94f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000b68656c6c6f20776f726c64000000000000000000000000000000000000000000",
-    "expectedReturnBytes": 64,
-    "note": "ask(text) runs the neural network inside Ethereum on your phrase and returns a yes/no label alongside a confidence score.",
+    "note": "Give the model a phrase to get a yes or no answer and a confidence score.",
     "input": {
       "kind": "text",
       "label": "TEXT",

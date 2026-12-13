@@ -10,13 +10,13 @@ function model(slug: string) {
   return structuredClone(entry);
 }
 
-test("all editable examples reproduce the original calldata and exact-size check", () => {
+test("all editable examples reproduce the original calldata and preview format", () => {
   assert.ok(entries.some((entry) => entry.call.input));
   // Chat inputs prepare their calls in lib/chatInput.ts; tests/chatInput.test.ts covers them.
   for (const entry of entries.filter((entry) => entry.call.input?.kind !== "chat")) {
     const prepared = prepareCall(entry, entry.call.input?.example ?? "");
     assert.equal(prepared.call.calldata, entry.call.calldata, entry.slug);
-    assert.equal(prepared.call.expectedReturnBytes, entry.call.expectedReturnBytes, entry.slug);
+    assert.equal(prepared.preview, entry.preview, entry.slug);
     assert.equal(prepared.address, entry.address, entry.slug);
   }
 });
@@ -25,14 +25,14 @@ test("token IDs preserve integers beyond JavaScript number precision and the ful
   const entry = model("remanence");
   const large = prepareCall(entry, "9007199254740993");
   assert.equal(large.call.calldata.slice(-16), "0020000000000001");
-  assert.equal(large.call.returnShape, "token-uri");
+  assert.equal(large.preview?.kind, "token-uri");
   const max = (1n << 256n) - 1n;
   assert.equal(prepareCall(entry, max.toString()).call.calldata.slice(10), "f".repeat(64));
   assert.throws(() => prepareCall(entry, (max + 1n).toString()), /from 0/);
   for (const bad of ["", " ", "-1", "1.5", "1e3", "0x01", "1,000", "Infinity"]) {
     assert.throws(() => prepareCall(entry, bad), /whole number/);
   }
-  assert.equal(prepareCall(entry, "000101").call.expectedReturnBytes, entry.call.expectedReturnBytes);
+  assert.equal(prepareCall(entry, "000101").preview?.kind, "token-uri");
 });
 
 test("script inputs keep the registered project fixed and reject parts outside its program", () => {
@@ -41,7 +41,7 @@ test("script inputs keep the registered project fixed and reject parts outside i
     const prepared = prepareCall(entry, "0");
     assert.equal(prepared.call.calldata.slice(0, 74), entry.call.calldata.slice(0, 74));
     assert.equal(prepared.call.calldata.slice(74), "0".repeat(64));
-    assert.equal(prepared.call.returnShape, "text");
+    assert.equal(prepared.preview?.kind, "text");
     assert.doesNotThrow(() => prepareCall(entry, String(max)));
     assert.throws(() => prepareCall(entry, String(max + 1)), /from 0/);
   }
@@ -65,7 +65,7 @@ test("text encoding matches ABI offsets and lengths while enforcing the contract
     "0000000000000000000000000000000000000000000000000000000000000020" +
     "0000000000000000000000000000000000000000000000000000000000000001" +
     "6100000000000000000000000000000000000000000000000000000000000000");
-  assert.equal(call.expectedReturnBytes, 64);
+  assert.equal(prepareCall(entry, "a").preview?.kind, "fields");
   for (const text of ["", " ", "Hello", "hi!", "café", "hi\nthere", "hi\tthere"]) {
     assert.throws(() => prepareCall(entry, text), /lowercase/);
   }
@@ -110,14 +110,11 @@ test("text alphabets and limits can change through entry data, including Unicode
   assert.throws(() => parseModelEntry(entry, `${entry.slug}.json`), /invalid input example/);
 });
 
-test("registry validation rejects input examples or output formats that drift from the registered call", () => {
+test("registry validation rejects input examples that drift from the registered call", () => {
   const entry = model("remanence");
   entry.call.input!.example = "102";
   assert.throws(() => parseModelEntry(entry, `${entry.slug}.json`), /example must encode/);
   entry.call.input!.example = "101";
-  entry.call.manualReturn = "svg";
-  assert.throws(() => parseModelEntry(entry, `${entry.slug}.json`), /matching preview/);
-  entry.call.manualReturn = "token-uri";
   if (entry.call.input?.kind !== "uint") throw new Error("expected uint");
   entry.call.input.word = 1;
   assert.throws(() => parseModelEntry(entry, `${entry.slug}.json`), /input position/);

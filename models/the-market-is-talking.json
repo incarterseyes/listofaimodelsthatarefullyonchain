@@ -26,17 +26,15 @@
   "description": "The Market Is Talking is a neural network with no fixed weights at all: its inner layers are driven by two groups of live token markets on Ethereum. With every new block, the model derives fresh weights from trading activity and composes one sentence from a 299-word vocabulary. Ethereum stores both the program and each block's market snapshot; your browser fetches them and runs the network locally, so anyone can reproduce the exact sentence for any past block.",
   "call": {
     "calldata": "0xeff86f130000000000000000000000000000000000000000000000000000000001869f00",
-    "expectedReturnBytes": 416,
-    "note": "stateAt(blockNumber) reads the saved market snapshot and mood for that block so the onchain program can rebuild the network in your browser.",
+    "note": "Look up the market data and mood the model used at a particular block.",
     "input": {
       "kind": "uint",
       "label": "BLOCK NUMBER",
       "example": "25599744",
-      "hint": "Enter an Ethereum block number. This live check returns that block's saved market state rather than writing the sentence.",
+      "hint": "Enter an Ethereum block number. The project site uses the snapshot to generate a sentence.",
       "word": 0,
       "max": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
-    },
-    "manualReturn": "market-state"
+    }
   },
   "preview": {
     "kind": "market-state",

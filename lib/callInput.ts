@@ -64,19 +64,5 @@ export function prepareCall(target: CallTarget, raw: string): PreparedCallTarget
   if (!input) return target;
   if (raw.length > 10_000) throw new Error("The input is too long.");
   const calldata = encodeInput(target.call.calldata, input, raw);
-  // The registered example always gets the exact-size check. This is true
-  // even when the visitor types it in an equivalent form: leading zeroes,
-  // hexadecimal, or other separators.
-  const useShape = calldata.toLowerCase() !== target.call.calldata.toLowerCase()
-    && target.call.manualReturn;
-  return {
-    ...target,
-    call: {
-      calldata,
-      note: target.call.note,
-      ...(useShape
-        ? { returnShape: useShape }
-        : { expectedReturnBytes: target.call.expectedReturnBytes }),
-    },
-  };
+  return { ...target, call: { calldata, note: target.call.note } };
 }
