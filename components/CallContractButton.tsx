@@ -15,6 +15,7 @@ import {
 } from "@/lib/chatInput";
 import type { CallTarget, PreparedCallTarget } from "@/lib/types";
 import { OutputPreview } from "./OutputPreview";
+import { trackRun } from "./RegistryAnalytics";
 
 type ChatMode = "token" | "chat";
 
@@ -79,6 +80,12 @@ export function CallContractButton({ target }: { target: CallTarget }) {
   }
 
   async function run() {
+    // A token replay reads the stored exchange first. Count the whole action once.
+    function finish(result: CallResult, match?: { ok: boolean; text: string }) {
+      setState({ phase: "done", result, match });
+      trackRun(target.slug, result.status);
+    }
+
     const failInput = (error: unknown) => {
       setInputError(error instanceof Error ? error.message : String(error));
       inputRef.current?.focus();
@@ -95,7 +102,7 @@ export function CallContractButton({ target }: { target: CallTarget }) {
       }
       setInputError(null);
       setState({ phase: "running", status: chatTarget ? "Waiting for a reply…" : "Loading…" });
-      setState({ phase: "done", result: await runEthCall(prepared) });
+      finish(await runEthCall(prepared));
       return;
     }
 
@@ -112,12 +119,12 @@ export function CallContractButton({ target }: { target: CallTarget }) {
     setState({ phase: "running", status: `Reading token ${tokenLabel}…` });
     const read = await runEthCall(readTarget);
     if (read.status !== "returned") {
-      setState({ phase: "done", result: read });
+      finish(read);
       return;
     }
     const stored = read.decoded;
     if (stored?.kind !== "chat") {
-      setState({ phase: "done", result: { ...read, status: "invalid-output", expectedShape: "chat-exchange" } });
+      finish({ ...read, status: "invalid-output", expectedShape: "chat-exchange" });
       return;
     }
 
@@ -129,7 +136,7 @@ export function CallContractButton({ target }: { target: CallTarget }) {
         ? { ok: true, text: `This matches the reply saved on token ${tokenLabel}.` }
         : { ok: false, text: `Token ${tokenLabel} originally replied “${stored.reply}”.` };
     }
-    setState({ phase: "done", result, match });
+    finish(result, match);
   }
 
   const result = state.phase === "done" ? state.result : null;

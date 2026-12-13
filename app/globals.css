@@ -139,7 +139,7 @@ body {
 }
 
 .hero-lead {
-  margin: 0;
+  margin: 0 0 20px;
   color: var(--text);
   font-size: 14px;
   line-height: 21px;
@@ -812,13 +812,24 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
-/* ── Footer Cards (SRCL Floating Titles) ────── */
+/* ── Footer ─────────────────────────────────── */
 
-.footer-cards {
+.site-footer {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 3ch;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
 }
+
+.site-footer span {
+  margin-right: auto;
+}
+
+/* ── Cards (SRCL Floating Titles) ───────────── */
 
 .card {
   position: relative;
@@ -1018,6 +1029,10 @@ table.simple.wrap tbody td {
 }
 
 @media (max-width: 520px) {
+  .site-footer span {
+    flex-basis: 100%;
+  }
+
   table.simple.wrap tbody tr {
     display: block;
     padding: 9px 0;

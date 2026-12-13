@@ -1,0 +1,32 @@
+# Onchain Model Registry
+
+A public registry of neural networks that run entirely onchain.
+
+## Inclusion criteria
+
+- Both model weights and execution or rendering code must live on
+  Ethereum mainnet.
+- The model can run in the EVM or in the browser using code and
+  data retrieved entirely from Ethereum.
+- Offchain inference, external storage, and non-neural models do not qualify.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for submission requirements.
+
+## Development
+
+- Preserve the static Next.js export. No backend or database.
+- Keep Ethereum interactions read-only and framework-independent.
+- Run `npm run check` before committing.
+- Run `npm run verify` when adding or modifying model entries.
+- Run `npm run build` to verify the static export.
+
+## Writing
+
+Write in plain English for readers unfamiliar with Ethereum or
+machine learning. Keep technical specifications in structured fields
+and descriptions focused on what the model does and how it works.
+
+## Verification
+
+Inspect the contract source before accepting a model. A successful
+contract call alone does not prove that a neural network exists.

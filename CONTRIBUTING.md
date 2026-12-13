@@ -1,201 +1,88 @@
-# Adding a model to the registry
+# Add a model
 
-Each model has one JSON file in `models/`. To add a model, open a pull request
-that adds its file and updates `models/README.md`.
+Submit one model per pull request. Include its JSON file, the main
+README update, and the [three release files](#version-and-social-image).
 
-## What qualifies
+## Does it qualify?
 
-A **neural network** whose weights and program are both stored on Ethereum
-mainnet. The model can run in one of two places:
+Ethereum mainnet must hold the neural network’s weights and the complete
+code that runs it or renders its output. The model can run in the EVM or
+in a browser using only data and code from Ethereum.
 
-- Inside the EVM via a read-only `eth_call`.
-- In the browser, which fetches and executes the onchain renderer program.
+Check the deployed source and reproduce a read-only call. A stored result,
+a proof of offchain inference, or a pointer to IPFS, Arweave, or a server
+doesn’t qualify. Neither do non-neural algorithms.
 
-State where the weights live and where the model runs in the description.
+## Create `models/<slug>.json`
 
-What does **not** qualify:
+Copy the [entry template](templates/model.json) to `models/<slug>.json`.
+Replace every `<…>` placeholder. Match the filename to
+the `slug`. The [schema](schema/model.schema.json) lists all field formats.
 
-- ZK or optimistic proofs of offchain inference. Ethereum checks a proof of the
-  result rather than storing and running the model.
-- Weights or model code stored offchain on IPFS, Arweave, or a server.
-- Statistical models without a neural architecture (for example, Markov chains).
-- Anything without a deployed mainnet contract address and a reproducible
-  read-only call.
+| Field | What to include |
+| --- | --- |
+| `description` | What the model does, where its weights live, and where it runs. Aim for 60–90 plain-English words, up to 700 characters. |
+| `address` | The mainnet contract address with its EIP-55 checksum. |
+| `facts` | In order, use `TYPE`, `SIZE` (include a number), `STORAGE`, optional `TRAINING`, then `OUTPUT`. |
+| `STORAGE` fact | Include one of `contract storage`, `data contracts`, `bytecode`, or `derived at read time`. |
+| `links` | Optional `SITE` and `ABOUT`, then required `CONTRACT`. Use `https://evm.now/address/<address>` with the exact checksum. |
+| `call` | Encode a reproducible example in `calldata`. Explain what it returns in `note`. |
 
-## How
+### Optional inputs and previews
 
-1. Copy an existing file in `models/` and fill in your entry.
-   `schema/model.schema.json` documents the complete shape.
-2. Name the file `<slug>.json`. The filename must match the `slug` field.
-3. Set `address` to the contract's exact EIP-55 checksummed Ethereum mainnet
-   address.
-4. Fill in the `facts` table. Each row answers one of the reader's questions
-   listed under "Facts" below.
-5. Set `year` and `month` (1–12) to the model's release date on mainnet. For a
-   shared contract, use the project's release date rather than the core
-   contract's deployment date. The registry sorts oldest first by year, then
-   month, then slug. Record the date evidence in `models/README.md`.
-6. Set `call.calldata` to the pre-encoded hex calldata for the function that
-   runs the model or returns its renderer program. It must have an even number
-   of hex digits.
-7. Choose a `preview` format that can display the result. Try both the example
-   and a different input if the model supports one. The output can vary in size.
-8. Fill in `links` (see "Links" below). The `CONTRACT` link must point to the
-   entry's exact EIP-55 checksummed `address` on evm.now. `SITE` and `ABOUT`
-   are optional.
-9. Run `npm run check` and `npm run verify`. Live verification requires at
-   least two public RPC endpoints to agree at one block. The maintainer runs
-   both commands again before merging.
-10. Open the pull request and explain where the weights are stored and where
-    the model runs.
+Add `call.input` if visitors can change an argument. Check the limits against
+the contract. Make sure the example reproduces the registered call, then try
+a second input. Choose a `preview` that decodes both results. See
+[a text input](models/hello-world-computer.json) or [a chat replay](models/chatevm.json).
 
-## Description style
+### Writing rules
 
-Write clear, natural plain English that is easy to read for both newcomers and
-engineers:
+Apply these rules to descriptions, notes, and pull requests.
 
-- Aim for 60 to 90 words. The schema rejects more than 700 characters.
-- Keep sentences concise and direct, using active voice.
-- State where the weights are stored and where the model runs.
-- Keep descriptions accessible without inserting robotic parenthetical glossary
-  crutches (avoid awkward inline glosses like `"minted (created)"` or
-  `"weights (numbers it learned)"`). Introduce technical concepts naturally in
-  context and let the site's Terms table cover basic Ethereum vocabulary.
-- Keep low-level implementation detail (layer shapes, quantization, encodings,
-  function signatures) in `facts` and `call.note`, not in the description.
+- Use active voice.
+- Keep sentences short and direct.
+- Explain one idea per sentence.
+- Use the same term for the same thing throughout.
+- Write for readers new to Ethereum and machine learning. Keep technical details in `facts`.
 
-This repo includes `.claude/skills/simplified-technical-english-asd-ste100` for
-checking clarity. If you use it with an AI agent on `description`, `call.note`,
-and `preview.note`, treat it as a readability check and keep the prose natural
-rather than adding mechanical inline definitions.
+## Record the release date and update the main README
 
-## Facts
+Set `releaseDate` to the full mainnet release date (`YYYY-MM-DD`).
+If you can’t verify the day, ask for evidence before submitting.
 
-`facts` is the entry's structured specification table. Every entry uses the
-same labels in one fixed order so readers can compare models directly.
-Validation rejects unknown labels, wrong ordering, and values that violate the
-rules below.
+- **Dedicated contract** — use the creation transaction’s UTC date.
+  Link to `https://evm.now/tx/{transactionHash}` with the full `0x` hash.
+- **Shared contract** — use the project’s mainnet launch date.
 
-**Required, in this order:**
+Add one row to the [main README](README.md#list-of-models) with the model’s
+title, author, and matching release date. Link the title to
+`https://listofaimodelsthatarefullyonchain.com/#<slug>` and the date to its
+source. Sort oldest first, using the slug for same-day ties.
 
-| Label | The reader's question | Example |
+## Version and social image
+
+Every PR includes a version bump. Choose the largest change in the PR.
+These examples start from `1.1.0`.
+
+| Bump | Example | Changes |
 | --- | --- | --- |
-| `TYPE` | What kind of network is this? | `single-layer perceptron` |
-| `SIZE` | How big is it? The value must contain a number. | `1,024 weights (hashed text n-grams)` |
-| `STORAGE` | Where do the weights live? Must include one of: `contract storage`, `data contracts`, `bytecode`, `derived at read time`. | `data contracts (SSTORE2); int16 fixed-point` |
-| `OUTPUT` | What does it produce? | `the XOR result as one boolean` |
+| `patch` | `1.1.1` | New models, editorial changes, bug fixes |
+| `minor` | `1.2.0` | New functionality or substantial interface improvements |
+| `major` | `2.0.0` | Major redesign or fundamental changes to the registry |
 
-**Optional:** one `TRAINING` row, placed between `STORAGE` and `OUTPUT`, when
-the training method is a notable part of the work.
+Run `npm ci` once. After making your changes, run
+`npm version patch --no-git-tag-version`. Substitute `minor` or `major` as needed.
+This updates `package.json`, `package-lock.json`, and `public/og.png`.
+Include all three files in the PR.
 
-| Label | The reader's question | Example |
-| --- | --- | --- |
-| `TRAINING` | How did it learn? | `trained onchain: weights update when each question settles` |
+If another PR lands first, use the latest version on `main` as the starting point.
+Use `npm run og` to refresh just the image without changing the version.
 
-Value style: lead with plain language and put concise technical terms in
-parentheses only when they add real precision (such as `data contracts (SSTORE2)`).
-Detail that does not answer one of these questions belongs in `description` or
-`call.note`.
+## Check and submit
 
-Do not add `ADDRESS`, `YEAR`, `MONTH`, or `DATE` facts. The site renders
-address and year from the top-level fields.
+Run `npm run check` and `npm run verify`.
+Verification needs two public Ethereum servers to agree on the contract
+code and result at the same block.
 
-## Links
-
-`links` follows a fixed vocabulary and order. Validation rejects unknown labels
-or out-of-order entries.
-
-| Label | What it points at | Required |
-| --- | --- | --- |
-| `SITE` | The project itself: its site, app, or repository | optional |
-| `ABOUT` | A writeup: an essay, whitepaper, or about page | optional |
-| `CONTRACT` | The entry's exact EIP-55 checksummed `address` on evm.now: `https://evm.now/address/<address>` | required |
-
-The `CONTRACT` URL must match `https://evm.now/address/${address}` verbatim,
-including exact EIP-55 mixed-case checksum casing. Use each link label at most
-once.
-
-## Output preview (optional, encouraged)
-
-The optional `preview` field declares how to decode raw returned bytes into a
-human-readable result for every input. Choose the `kind` that matches
-your call's return type (`schema/model.schema.json` has the full shapes):
-
-- `grayscale-image`: one byte per pixel, row by row, either raw or in ABI
-  dynamic-bytes framing.
-  `{ "kind": "grayscale-image", "width": 32, "height": 32 }`
-- `fields`: static ABI return values, one 32-byte word per field.
-  `{ "kind": "fields", "fields": [{ "label": "OUTPUT", "type": "bool" }] }`
-- `logits`: an ABI dynamic array of signed scores. The preview displays the
-  highest-scoring token IDs.
-  `{ "kind": "logits", "topK": 5 }`
-- `svg`: an ABI-encoded string containing an SVG document, rendered as an image.
-- `token-uri`: an ABI-encoded string containing base64 ERC-721 JSON metadata
-  whose image is a `data:` URI. Offchain image links are never loaded.
-- `words`: fallback that lists each 32-byte word.
-- `text`: an ABI string containing stored program text, displayed as text and
-  never executed.
-- `market-state`: the `(uint256, string, uint256, string)` saved-state tuple
-  returned by `stateAt`.
-- `chat-answer`: the `IChatModel` answer, `(bytes read, bytes reply, bytes32
-  seed)`, returned by `chat` and `replay`. It is shown as one terminal
-  exchange: the prompt as the model read it, the reply, and the seed.
-- `perceptron`: ABI bytes holding an 834-byte BRAIN025 slot, drawn as a grid
-  of signed weights. An optional `play` object names a second call to the same
-  contract that returns a self-contained HTML page, plus up to four `intro`
-  lines. The site runs that call only when a visitor presses PLAY, requires the
-  same agreement between servers, and runs the page in a sandboxed frame.
-
-Add a `note` when the preview cannot show everything. For example, some
-token IDs need an offchain vocabulary to become text.
-
-## Custom inputs
-
-Keep `call.calldata` as a reproducible example for `npm run verify`. Add
-`call.input` when the function accepts an argument that visitors can vary.
-Every input needs `label`, `hint`, and `example`. The example must encode to
-the exact registered calldata.
-
-- `uint`: `word` is the zero-based position of the argument word to replace,
-  and `max` is a decimal string. IDs use decimal digits; set `allowHex: true`
-  for seeds that also accept `0x` hexadecimal. The selector and other argument
-  words stay fixed.
-- `text`: replaces the single string argument. `pattern` is a JavaScript
-  regular expression (evaluated with the Unicode flag); anchor it with `^` and
-  `$` to match the complete input. `patternMessage` explains what text is
-  allowed. `maxBytes` caps UTF-8 byte length and `maxWords` caps whitespace-separated
-  words.
-- `uint-array`: replaces the single `uint16[]` argument. `maxValue` caps each
-  token ID and `maxItems` caps the sequence length.
-- `chat`: for an `IChatModel` whose registered call is `replay(bytes prompt,
-  bytes32 seed)`. Visitors choose between two modes. In TOKEN mode (`label`,
-  `example`, and `hint`), the site reads a token's stored message, reply, and
-  seed from the collection contract `token.address` with `token.selector`,
-  a function of one token ID that returns `(bytes, bytes, bytes32)`. It then
-  replays the message and seed and says whether the reply matches. In CHAT
-  mode (`chat.label`, `chat.example`, `chat.hint`, and `chat.maxBytes`, plus
-  optional `chat.tokenizer: "chatevm"` for a live token meter), the site replays
-  the visitor's words with a random seed. Both reads need the same agreement
-  between servers. `example` is a token ID, and `npm run verify` checks that
-  its stored message and seed encode to the registered calldata and return the
-  stored reply. Use the `chat-answer` preview.
-
-Verify types and limits against the deployed contract source. For example, the
-text limits come from `FeatureExtraction.extract` in [HELLO WORLD COMPUTER's
-verified source](https://repo.sourcify.dev/1/0x6901afceb66564a9b6e7193561fb78f0878b5906),
-and the 512-token limit comes from the attention buffers in [OnChainLMv2's
-verified source](https://repo.sourcify.dev/1/0x5f8e7d750e75b44747c058a204d8dea0d18fa5d3).
-Public RPC endpoints may still reject expensive calls within those limits.
-
-Use the same `preview` for the example and custom inputs. After the servers
-agree on the result, the site decodes it using that format. It rejects malformed
-output, including invalid ABI offsets, lengths and padding.
-
-## PR checklist
-
-- [ ] The filename matches `slug`
-- [ ] `address` is EIP-55 checksummed and the `CONTRACT` link matches `https://evm.now/address/<address>` verbatim
-- [ ] `npm run check` passes schema, registry, type, and lint checks
-- [ ] `npm run verify` gets identical bytecode and call output from at least two RPC endpoints
-- [ ] The description is clear, natural plain English stating where weights live and where the model runs
-- [ ] Date evidence is recorded in `models/README.md`
+Follow the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Link the source
+that shows where the weights live and how the model runs.

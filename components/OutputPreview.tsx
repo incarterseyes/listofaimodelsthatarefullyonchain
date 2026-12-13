@@ -6,6 +6,7 @@ import type { OutputPreview as OutputPreviewSpec } from "@/lib/types";
 import type { CallResult } from "@/lib/ethCall";
 import { runError } from "@/lib/runMessages";
 import { SimpleTable } from "./SimpleTable";
+import { trackRun } from "./RegistryAnalytics";
 
 const BITMAP_DATA_URI = /^data:image\/(gif|bmp|png|webp);/i;
 
@@ -164,18 +165,22 @@ function PlaySection({
         preview: { kind: "html-page" },
       });
     } catch {
+      trackRun(slug, "unreachable", "Play request");
       setState({ phase: "failed", message: "Couldn’t load the game. Please try again." });
       return;
     }
     if (result.status !== "returned") {
+      trackRun(slug, result.status, "Play request");
       setState({ phase: "failed", message: runError(result) });
       return;
     }
     if (result.decoded?.kind !== "html") {
+      trackRun(slug, "invalid-output", "Play request");
       setState({ phase: "failed", message: "Couldn’t read the game." });
       return;
     }
     setState({ phase: "ready", html: result.decoded.html });
+    trackRun(slug, result.status, "Play request");
   }
 
   return (
