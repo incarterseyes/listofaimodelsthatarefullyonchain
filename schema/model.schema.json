@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/incarterseyes/listofaimodelsthatarefullyonchain/schema/model.schema.json",
   "title": "Onchain Model Registry entry",
-  "description": "One neural network that is stored fully on Ethereum mainnet. Ethereum mainnet must store both the weights and the code that runs the model or draws its output. The file name must be <slug>.json.",
+  "description": "Ethereum mainnet must contain the full inference or rendering program. Weights may be stored directly or derived deterministically from onchain data using onchain code. Training is optional. The file name must be <slug>.json.",
   "type": "object",
   "required": ["slug", "title", "author", "releaseDate", "address", "facts", "description", "call", "links"],
   "additionalProperties": false,

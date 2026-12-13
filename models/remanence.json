@@ -3,7 +3,7 @@
   "title": "remanence",
   "author": "diid",
   "releaseDate": "2026-08-26",
-  "address": "0x788Ee0B4Fb97657Cc2F35829d19C0f129c349B5a",
+  "address": "0x788Ee0b4fB97657CC2F35829D19C0F129c349b5A",
   "facts": [
     [
       "TYPE",
@@ -50,7 +50,7 @@
     },
     {
       "label": "CONTRACT",
-      "url": "https://evm.now/address/0x788Ee0B4Fb97657Cc2F35829d19C0f129c349B5a"
+      "url": "https://evm.now/address/0x788Ee0b4fB97657CC2F35829D19C0F129c349b5A"
     }
   ]
 }

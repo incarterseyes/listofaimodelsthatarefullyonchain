@@ -1,9 +1,9 @@
 # Onchain Model Registry
 
 [Carter Robertson](https://x.com/InCartersEyes) maintains this public list of
-neural networks whose weights and code live on Ethereum mainnet. Some models
-run inside Ethereum. Others run in your browser using code and data read
-entirely from Ethereum.
+neural networks that run inside Ethereum or in a browser using only code
+and data from Ethereum mainnet. Weights can be stored directly or derived
+deterministically from onchain data by onchain code. Training is optional.
 
 ## Explore a model
 

@@ -3,7 +3,7 @@
   "title": "CONCRETE",
   "author": "Higgs × diid",
   "releaseDate": "2025-02-25",
-  "address": "0x4512759606f9E680361DD76C4c17F92031De7AcD",
+  "address": "0x4512759606F9e680361dD76c4C17f92031De7AcD",
   "facts": [
     [
       "TYPE",
@@ -46,7 +46,7 @@
     },
     {
       "label": "CONTRACT",
-      "url": "https://evm.now/address/0x4512759606f9E680361DD76C4c17F92031De7AcD"
+      "url": "https://evm.now/address/0x4512759606F9e680361dD76c4C17f92031De7AcD"
     }
   ]
 }

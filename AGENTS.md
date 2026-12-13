@@ -4,13 +4,16 @@ A public registry of neural networks that run entirely onchain.
 
 ## Inclusion criteria
 
-- Both model weights and execution or rendering code must live on
-  Ethereum mainnet.
+- Ethereum mainnet must contain the full inference or rendering program.
+- Weights can be stored directly or derived deterministically from onchain
+  data by onchain code. Training is optional.
 - The model can run in the EVM or in the browser using code and
   data retrieved entirely from Ethereum.
 - Offchain inference, external storage, and non-neural models do not qualify.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for submission requirements.
+Use the [add-model-to-registry skill](.agents/skills/add-model-to-registry/SKILL.md)
+to verify, review, or add a model. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for submission requirements.
 
 ## Development
 

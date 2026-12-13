@@ -5,9 +5,15 @@ README update, and the [three release files](#version-and-social-image).
 
 ## Does it qualify?
 
-Ethereum mainnet must hold the neural network’s weights and the complete
-code that runs it or renders its output. The model can run in the EVM or
-in a browser using only data and code from Ethereum.
+Ethereum mainnet must contain the complete program that runs the neural
+network or renders its output. It can run in the EVM or in a browser using
+only code and data from Ethereum.
+
+Training is optional. The program can read stored weights or derive them
+from onchain data. The same data must always produce the same weights.
+For example, [FEDERATION](models/federation.json) uses stored seeds, while
+[THE MARKET IS TALKING](models/the-market-is-talking.json) uses market
+snapshots recorded on Ethereum.
 
 Check the deployed source and reproduce a read-only call. A stored result,
 a proof of offchain inference, or a pointer to IPFS, Arweave, or a server
@@ -21,11 +27,11 @@ the `slug`. The [schema](schema/model.schema.json) lists all field formats.
 
 | Field | What to include |
 | --- | --- |
-| `description` | What the model does, where its weights live, and where it runs. Aim for 60–90 plain-English words, up to 700 characters. |
-| `address` | The mainnet contract address with its EIP-55 checksum. |
+| `description` | What the model does, how it gets its weights, and where it runs. Aim for 60–90 plain-English words, up to 700 characters. |
+| `address` | Verify the mainnet contract address. Prefer EIP-55 capitalization. |
 | `facts` | In order, use `TYPE`, `SIZE` (include a number), `STORAGE`, optional `TRAINING`, then `OUTPUT`. |
 | `STORAGE` fact | Include one of `contract storage`, `data contracts`, `bytecode`, or `derived at read time`. |
-| `links` | Optional `SITE` and `ABOUT`, then required `CONTRACT`. Use `https://evm.now/address/<address>` with the exact checksum. |
+| `links` | Optional `SITE` and `ABOUT`, then required `CONTRACT`. Use `https://evm.now/address/<address>` with the same capitalization as `address`. |
 | `call` | Encode a reproducible example in `calldata`. Explain what it returns in `note`. |
 
 ### Optional inputs and previews
@@ -52,7 +58,10 @@ If you can’t verify the day, ask for evidence before submitting.
 
 - **Dedicated contract** — use the creation transaction’s UTC date.
   Link to `https://evm.now/tx/{transactionHash}` with the full `0x` hash.
-- **Shared contract** — use the project’s mainnet launch date.
+- **Shared contract** — use the project’s mainnet launch date. For example,
+  [ARAGNATION](models/aragnation.json) launched on
+  [February 6, 2023](https://www.artblocks.io/collection/aragnation-by-devi-parikh-and-abhishek-das)
+  on an existing Art Blocks contract.
 
 Add one row to the [main README](README.md#list-of-models) with the model’s
 title, author, and matching release date. Link the title to
@@ -80,9 +89,10 @@ Use `npm run og` to refresh just the image without changing the version.
 
 ## Check and submit
 
-Run `npm run check` and `npm run verify`.
-Verification needs two public Ethereum servers to agree on the contract
-code and result at the same block.
+- `npm run check` validates the entry format, catalog order, and release files.
+- `npm run verify` checks that at least two Ethereum servers agree on the
+  contract code and call result at the same block.
 
-Follow the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Link the source
-that shows where the weights live and how the model runs.
+These checks cannot establish that the code implements a neural network.
+Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md) to show reviewers
+the architecture, weight source, execution path, and call you reproduced.

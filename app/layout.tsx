@@ -13,7 +13,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 const DESCRIPTION =
-  "Explore neural networks with code and weights stored on Ethereum. Try a model in your browser without a wallet.";
+  "Explore neural networks that run using only code and data from Ethereum. Try a model in your browser without a wallet.";
 
 const SITE_NAME = "listofaimodelsthatarefullyonchain.com";
 const SOCIAL_IMAGE = `/og.png?v=${version}`;

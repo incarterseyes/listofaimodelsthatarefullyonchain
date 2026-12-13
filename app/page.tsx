@@ -32,7 +32,7 @@ const TERMS: [string, string][] = [
   ],
   [
     "DERIVED AT READ TIME",
-    "Weights calculated fresh from live onchain activity each time the model runs, rather than saved in advance. Given the same block, the calculation always produces the same weights.",
+    "The program calculates weights when it runs. It can use a stored seed or a snapshot of activity on Ethereum. The same data always produces the same weights.",
   ],
   [
     "NFT",
@@ -60,15 +60,17 @@ export default function Page() {
       <main id="content">
         <section className="hero" aria-label="Registry overview">
           <p className="hero-lead">
-            Every neural network on this list keeps its code and weights on
-            Ethereum. Open an entry to try a model, see what it makes, or
+            Every neural network on this list runs using only code and data
+            from Ethereum. Open an entry to try a model, see what it makes, or
             explore the code behind it. No wallet needed.
           </p>
           <Card title="METHOD" id="method">
             <p className="text">
-              To make the list, a neural network must have both its code and
-              its weights on Ethereum mainnet. Some models run directly on
-              Ethereum. Others run in your browser using code stored onchain.
+              Ethereum mainnet must store the complete program. It can run
+              directly on Ethereum or in your browser. Some networks read
+              stored weights. Others calculate them from onchain data, such
+              as a stored seed. The same data must always produce the same
+              weights. Training is optional.
             </p>
             <p className="text">
               I review the contract and try the model before adding it here.

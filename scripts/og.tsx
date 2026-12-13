@@ -36,7 +36,7 @@ export async function renderSocialImage() {
           <span style={{ fontSize: 54, fontWeight: 600, color: "#f2f2f2", marginBottom: 16 }}>
             ONCHAIN MODEL REGISTRY
           </span>
-          <span>Explore neural networks with code and weights on Ethereum.</span>
+          <span>Explore neural networks built with onchain code and data.</span>
           <span>Try a model in your browser without a wallet.</span>
         </div>
         <div style={{ display: "flex", borderTop: border, paddingTop: 24, fontSize: 20, letterSpacing: 1 }}>

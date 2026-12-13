@@ -3,7 +3,7 @@
   "title": "INCHAINPEPEGAN",
   "author": "lifeonchain",
   "releaseDate": "2023-02-27",
-  "address": "0x65e9A5BbC1B26C0833B232355534cC404b0e69D4",
+  "address": "0x65E9a5bbc1b26c0833b232355534CC404B0E69D4",
   "facts": [
     [
       "TYPE",
@@ -53,7 +53,7 @@
     },
     {
       "label": "CONTRACT",
-      "url": "https://evm.now/address/0x65e9A5BbC1B26C0833B232355534cC404b0e69D4"
+      "url": "https://evm.now/address/0x65E9a5bbc1b26c0833b232355534CC404B0E69D4"
     }
   ]
 }
