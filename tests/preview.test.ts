@@ -51,7 +51,7 @@ test("fields decode bools and signed integers", () => {
 
   assert.deepEqual(decoded, {
     kind: "rows",
-    heading: "FIELDS",
+    heading: "RESULT",
     header: ["FIELD", "VALUE"],
     rows: [
       ["LABEL", "1"],
@@ -59,6 +59,13 @@ test("fields decode bools and signed integers", () => {
       ["FLAG", "false"],
     ],
   });
+});
+
+test("field values must fit their declared types", () => {
+  for (const [type, value] of [["bool", 2n], ["uint8", 256n]] as const) {
+    const spec = { kind: "fields" as const, fields: [{ label: "Field", type }] };
+    assert.equal(decodePreview(spec, `0x${word(value)}`), null);
+  }
 });
 
 test("field count must match the returned words", () => {
@@ -88,6 +95,7 @@ test("logits surface the top-k tokens in score order", () => {
     ],
   });
 
+  assert.equal(decodePreview({ kind: "logits", topK: 3 }, `0x${word(64n)}${hex.slice(66)}`), null);
   const truncated = `0x${word(32n)}${word(6n)}${values.map(word).join("")}`;
   assert.equal(decodePreview({ kind: "logits", topK: 3 }, truncated), null);
 });
@@ -125,7 +133,7 @@ test("token-uri previews extract self-contained data images only", () => {
   const decoded = decodePreview({ kind: "token-uri" }, abiStringHex(uri(gif)));
   assert.deepEqual(decoded, {
     kind: "figure",
-    heading: "ONCHAIN TOKEN METADATA",
+    heading: "IMAGE",
     src: gif,
     caption: "GANPepe #1",
   });
@@ -151,7 +159,7 @@ test("token-uri previews decode UTF-8 metadata without mojibake", () => {
     decodePreview({ kind: "token-uri" }, abiStringHex(utf8Uri)),
     {
       kind: "figure",
-      heading: "ONCHAIN TOKEN METADATA",
+      heading: "IMAGE",
       src: gif,
       caption: "陰XOR陽 · café",
     },
@@ -254,7 +262,7 @@ test("chat-answer previews decode the IChatModel Answer tuple", () => {
   const decoded = decodePreview({ kind: "chat-answer" }, `0x${CHAT_WORDS.join("")}`);
   assert.deepEqual(decoded, {
     kind: "chat",
-    heading: "ONCHAIN CHAT REPLY",
+    heading: "REPLY",
     read: "the model is the canvas",
     reply: "bread. it is arithmetic you can eat.",
     seed: "0x4c6ea9c59151bb2fe32f904b688b489031dc51e097247e8319104bb2847ebee1",

@@ -1,8 +1,6 @@
 import { describeResult, performCall, type CallResult } from "@/lib/ethCall";
 import { loadModels } from "@/lib/models";
 import {
-  decodeReplayAnswer,
-  decodeTokenRead,
   isChatTarget,
   prepareTokenRead,
   prepareTokenReplay,
@@ -41,8 +39,8 @@ async function main() {
           call: {
             calldata: entry.preview.play.calldata,
             note: "",
-            returnShape: "html-page",
           },
+          preview: { kind: "html-page" },
         }),
       });
     }
@@ -55,12 +53,12 @@ async function main() {
       const read = await performCall(prepareTokenRead(entry, entry.call.input.example));
       let mismatch: string | undefined;
       if (read.status === "returned") {
-        const exchange = decodeTokenRead(read.bytes);
-        if (!exchange || prepareTokenReplay(entry, exchange).call.calldata !== entry.call.calldata.toLowerCase()) {
+        const exchange = read.decoded;
+        if (exchange?.kind !== "chat" || prepareTokenReplay(entry, exchange).call.calldata !== entry.call.calldata.toLowerCase()) {
           mismatch = "the token's stored message and seed do not encode to the registered calldata.";
         } else if (primary.status === "returned") {
-          const answer = decodeReplayAnswer(primary.bytes);
-          if (!answer || answer.reply !== exchange.reply) {
+          const answer = primary.decoded;
+          if (answer?.kind !== "chat" || answer.reply !== exchange.reply) {
             mismatch = "replaying the token's message and seed did not match its stored reply.";
           }
         }

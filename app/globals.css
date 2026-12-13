@@ -407,28 +407,12 @@ a:hover {
   color: var(--accent);
 }
 
-/* ── Live Check Section ─────────────────────── */
+/* ── Model input ─────────────────────── */
 
-.live-check-section {
+.model-run {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--border-subtle);
-}
-
-.live-check-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 2ch;
-  margin-bottom: 10px;
-}
-
-.live-check-meta {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
 }
 
 .call-note {
@@ -677,7 +661,7 @@ a:hover {
   color: var(--error);
 }
 
-/* ── Live Check Output (Pure Terminal Text) ─── */
+/* ── Model output ─── */
 
 .status-region {
   margin-top: 14px;
@@ -705,10 +689,6 @@ a:hover {
 
 .call-status-passed {
   color: var(--accent);
-}
-
-.call-status-warn {
-  color: var(--warn);
 }
 
 .call-status-failed {
@@ -827,46 +807,9 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
-.raw-bytes-line {
-  margin: 14px 0 0;
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  line-height: 19px;
+.raw-result {
+  margin-top: 14px;
   overflow-wrap: anywhere;
-  word-break: break-all;
-  font-variant-numeric: tabular-nums;
-}
-
-.raw-bytes-line.is-returned {
-  color: var(--accent);
-}
-
-.raw-bytes-toggle {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  vertical-align: baseline;
-}
-
-.raw-bytes-toggle:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-
-.rpc-observations {
-  margin: 12px 0 0;
-  padding-left: 18px;
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  line-height: 18px;
-  overflow-wrap: anywhere;
-}
-
-.rpc-observations li + li {
-  margin-top: 4px;
 }
 
 /* ── Footer Cards (SRCL Floating Titles) ────── */

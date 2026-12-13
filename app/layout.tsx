@@ -11,7 +11,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 const DESCRIPTION =
-  "Neural networks whose learned weights and code live permanently on Ethereum, the world computer. Each entry includes a contract address and a live check you can run in your browser.";
+  "Explore neural networks with code and weights stored on Ethereum. Try a model in your browser without a wallet.";
 
 const SITE_NAME = "listofaimodelsthatarefullyonchain.com";
 

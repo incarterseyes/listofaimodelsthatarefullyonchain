@@ -31,9 +31,8 @@ pointers are not onchain storage. Full contributor rules: CONTRIBUTING.md.
 - `lib/ethCall.ts` — verification core, framework-free JSON-RPC (no viem/ethers
   by design). It probes the hardcoded Ethereum mainnet RPC list (`RPC_URLS`),
   pins endpoints to one block hash, checks deployed bytecode, runs the call,
-  and requires ≥2 endpoints to agree byte-for-byte with the entry's
-  `expectedReturnBytes`. Used by both the browser UI and
-  `scripts/verify-models.ts`.
+  and requires at least two endpoints to agree on the code and result.
+  Used by the browser UI and `scripts/verify-models.ts`.
 - `lib/preview.ts` + `components/OutputPreview.tsx` — decode a verified
   result's bytes per the entry's declarative `preview` field (image, ABI
   fields, logits, raw words, SVG, token URI, text, market state, perceptron
@@ -41,18 +40,16 @@ pointers are not onchain storage. Full contributor rules: CONTRIBUTING.md.
   add a PLAY call whose HTML page runs in a sandboxed iframe.
 - `lib/callInput.ts` — validate and encode visitor inputs declared by
   `call.input`, keeping the registered contract and function fixed.
-  `call.manualReturn` selects a variable-length output format for custom calls;
-  `lib/abiReturn.ts` shares the byte/word decoders and validates ABI offsets,
-  lengths, and padding. Custom output is validated after RPC agreement.
-  Examples and `npm run verify` retain the exact `expectedReturnBytes` check. Both paths
-  require byte-for-byte multi-RPC agreement.
+  Examples and custom inputs share the same preview decoder after RPC
+  agreement. `lib/abiReturn.ts` validates offsets, lengths and padding.
+  Results can change size across runs.
 - `lib/chatInput.ts` + `lib/chatevmTokenizer.ts` — the `chat` input for
   `IChatModel` entries (wired into `components/CallContractButton.tsx`): TOKEN
   mode reads a stored exchange from the collection contract the entry names,
   then replays it; CHAT mode replays the visitor's words with a random seed and
   optionally mirrors ChatEVM's 12-token BPE prompt window live.
 - `app/` + `components/` — Next.js App Router, `output: "export"`, no server.
-  The compact MS-DOS / SRCL terminal catalog and inline live checks live in
+  The compact MS-DOS / SRCL terminal catalog and model controls live in
   `app/globals.css` and `components/`.
 - `public/og.png` — static 1200×630 Open Graph social card.
 

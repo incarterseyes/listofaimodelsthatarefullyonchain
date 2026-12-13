@@ -133,44 +133,6 @@ function semanticProblems(
       problems.push(`invalid input example: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  if (entry.call.manualReturn && (!input || preview?.kind !== entry.call.manualReturn)) {
-    problems.push("manualReturn requires an input and a matching preview kind");
-  }
-  if (preview) {
-    const expected = entry.call.expectedReturnBytes;
-    if (preview.kind === "grayscale-image") {
-      const size = preview.width * preview.height;
-      if (expected !== size && expected !== size + 64) {
-        problems.push(
-          `preview declares a ${preview.width}×${preview.height} image (${size} bytes, or ${size + 64} with ABI framing) but expectedReturnBytes is ${expected}`,
-        );
-      }
-    } else if (preview.kind === "fields") {
-      if (expected !== preview.fields.length * 32) {
-        problems.push(
-          `preview declares ${preview.fields.length} fields (${preview.fields.length * 32} bytes) but expectedReturnBytes is ${expected}`,
-        );
-      }
-    } else if (preview.kind === "logits") {
-      if (expected < 96 || (expected - 64) % 32 !== 0) {
-        problems.push(
-          `logits preview requires an ABI dynamic array (64 header bytes + one 32-byte word per logit) but expectedReturnBytes is ${expected}`,
-        );
-      }
-    } else if (preview.kind === "chat-answer") {
-      if (expected < 192 || expected % 32 !== 0) {
-        problems.push(
-          `chat-answer preview requires an ABI Answer tuple (at least 192 bytes, multiple of 32) but expectedReturnBytes is ${expected}`,
-        );
-      }
-    } else if (expected % 32 !== 0) {
-      // words, svg, token-uri, text, market-state, perceptron, and html-page
-      // all decode ABI data in 32-byte words.
-      problems.push(
-        `${preview.kind} preview requires a multiple of 32 return bytes but expectedReturnBytes is ${expected}`,
-      );
-    }
-  }
 
   const urls = new Set<string>();
   const linkLabels = new Set<string>();

@@ -26,17 +26,15 @@
   "description": "Aragnation paints abstract compositions with a soft watercolor feel. For every (x, y) spot on the canvas, a small neural network chooses a color, with its learned weights written as plain numbers directly inside the project's program. Ethereum stores that program permanently across seven unchangeable parts. On the project site, your browser fetches all seven parts from Ethereum and runs the network locally. Some works use color palettes instead of the neural network.",
   "call": {
     "calldata": "0x8c3c9cdd00000000000000000000000000000000000000000000000000000000000001910000000000000000000000000000000000000000000000000000000000000003",
-    "expectedReturnBytes": 10304,
-    "note": "projectScriptByIndex(401, part) fetches one of the seven stored program parts from Ethereum. Part 3 holds the model's weights.",
+    "note": "Read one of seven parts of the program. Part 3 contains the network’s weights.",
     "input": {
       "kind": "uint",
       "label": "PROGRAM PART",
       "example": "3",
-      "hint": "Choose a part from 0 to 6. This live check returns the raw program text stored on Ethereum; it does not draw an artwork.",
+      "hint": "Choose a part from 0 to 6. The project site combines the parts to draw the artwork.",
       "word": 1,
       "max": "6"
-    },
-    "manualReturn": "text"
+    }
   },
   "preview": {
     "kind": "text",

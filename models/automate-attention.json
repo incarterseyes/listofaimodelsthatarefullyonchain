@@ -26,13 +26,12 @@
   "description": "Automate Attention is a complete five-layer language model, built on the same transformer design behind modern text AI, that runs entirely inside Ethereum. Its weights are stored as compact numbers in onchain data contracts. A companion NFT contract calls this model to write a permanent short aphorism for each NFT and draw the text as an SVG image inside Ethereum. The address here is the language model contract itself.",
   "call": {
     "calldata": "0xdf6ef8a2000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
-    "expectedReturnBytes": 65600,
-    "note": "logits(tokens) runs the language model inside Ethereum on your input tokens and scores all 2,048 word-pieces in its vocabulary for what should come next.",
+    "note": "See which five tokens the model thinks are most likely to come next.",
     "input": {
       "kind": "uint-array",
       "label": "VOCABULARY TOKEN IDS",
       "example": "1",
-      "hint": "Enter up to 512 token IDs from 0 to 2047, separated by spaces or commas. Each ID stands for a word or word-piece. Very long inputs may be turned away by public Ethereum servers for requiring too much computation.",
+      "hint": "Enter up to 512 token IDs from 0 to 2047, separated by spaces or commas. Each ID stands for a word or word-piece. If a long sequence fails, try fewer tokens.",
       "maxValue": 2047,
       "maxItems": 512
     }
