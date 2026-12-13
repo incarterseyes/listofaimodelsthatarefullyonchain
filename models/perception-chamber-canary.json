@@ -2,8 +2,7 @@
   "slug": "perception-chamber-canary",
   "title": "PERCEPTION CHAMBER CANARY",
   "author": "CypherDAO",
-  "year": 2026,
-  "month": 9,
+  "releaseDate": "2026-09-17",
   "address": "0x6f54E1aAE0E9A679A52e5E733645cB11e0cE6127",
   "facts": [
     ["TYPE", "single-layer perceptron"],

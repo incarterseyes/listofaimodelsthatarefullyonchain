@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
+import { RegistryAnalytics } from "@/components/RegistryAnalytics";
+import { version } from "@/package.json";
 import "./globals.css";
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -11,9 +13,10 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 const DESCRIPTION =
-  "Explore neural networks with code and weights stored on Ethereum. Try a model in your browser without a wallet.";
+  "Explore neural networks that run using only code and data from Ethereum. Try a model in your browser without a wallet.";
 
 const SITE_NAME = "listofaimodelsthatarefullyonchain.com";
+const SOCIAL_IMAGE = `/og.png?v=${version}`;
 
 export const metadata: Metadata = {
   ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
@@ -28,7 +31,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/og.png",
+        url: SOCIAL_IMAGE,
         width: 1200,
         height: 630,
         alt: "listofaimodelsthatarefullyonchain.com: Onchain Neural Network Registry",
@@ -39,7 +42,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_NAME,
     description: DESCRIPTION,
-    images: ["/og.png"],
+    images: [SOCIAL_IMAGE],
   },
 };
 
@@ -55,11 +58,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={ibmPlexMono.variable}>
+      <head>
+        <link rel="help" type="text/markdown" href="/AGENTS.md" title="Guide for AI agents" />
+      </head>
       <body>
         <a className="skip-link" href="#content">
           SKIP TO CONTENT
         </a>
         {children}
+        <RegistryAnalytics />
       </body>
     </html>
   );

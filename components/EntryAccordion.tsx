@@ -6,12 +6,11 @@ import { CallContractButton } from "./CallContractButton";
 export function EntryAccordion({
   entry,
   index,
-  defaultOpen = false,
 }: {
   entry: ModelEntry;
   index: number;
-  defaultOpen?: boolean;
 }) {
+  const year = entry.releaseDate.slice(0, 4);
   const meta: [string, ReactNode][] = [
     ...entry.facts,
     [
@@ -20,17 +19,17 @@ export function EntryAccordion({
         {entry.address}
       </span>,
     ],
-    ["YEAR", String(entry.year)],
+    ["YEAR", year],
   ];
 
   return (
-    <details className="accordion" id={entry.slug} open={defaultOpen}>
+    <details className="accordion" id={entry.slug}>
       <summary className="accordion-summary">
         <span className="accordion-glyph" aria-hidden="true" />
         <span className="entry-index">{String(index).padStart(2, "0")}</span>
         <h2 className="entry-title">{entry.title}</h2>
         <span className="entry-author">{entry.author}</span>
-        <span className="entry-year">{entry.year}</span>
+        <time className="entry-year" dateTime={entry.releaseDate}>{year}</time>
       </summary>
       <div className="accordion-body">
         <div className="entry-panel">
@@ -47,6 +46,7 @@ export function EntryAccordion({
                 key={link.url}
                 className="entry-link"
                 href={link.url}
+                data-destination={link.label}
                 target="_blank"
                 rel="noopener noreferrer"
               >

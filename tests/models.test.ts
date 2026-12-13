@@ -17,53 +17,93 @@ test("the checked-in registry passes deterministic validation", () => {
   assert.equal(new Set(entries.map(({ slug }) => slug)).size, entries.length);
 });
 
-test("a month from 1 through 12 is required", () => {
-  for (const month of [undefined, 0, 13, 1.5, "8"]) {
+function readModelTable() {
+  const lines = fs.readFileSync("README.md", "utf8").split(/\r?\n/);
+  const start = lines.indexOf("| Model | Author | Release date |");
+  assert.ok(start >= 0, "Missing model table in README.md");
+  const rows = [];
+  for (const line of lines.slice(start + 2)) {
+    if (!line.startsWith("|")) break;
+    rows.push(line.split("|").slice(1, -1).map((cell) => cell.trim()));
+  }
+  return rows;
+}
+
+test("README.md lists every model and author in catalog order", () => {
+  assert.deepEqual(
+    readModelTable().map(([model, author]) => [model, author]),
+    loadModels().map(({ slug, title, author }) => [
+      `[${title}](https://listofaimodelsthatarefullyonchain.com/#${slug})`,
+      author,
+    ]),
+  );
+});
+
+test("README.md links each model's release date to supporting evidence", () => {
+  const rows = readModelTable();
+  const models = loadModels();
+  assert.equal(rows.length, models.length);
+  for (const [index, { slug, releaseDate }] of models.entries()) {
+    const link = rows[index][2]?.match(/^\[([^\]]+)\]\((https:\/\/[^\s]+)\)$/);
+    assert.ok(link, `Missing date evidence for ${slug}`);
+    assert.equal(link[1], releaseDate, `Incorrect release date for ${slug}`);
+    const source = new URL(link[2]);
+    if (source.pathname.startsWith("/tx/") || source.hostname === "evm.now") {
+      assert.match(link[2], /^https:\/\/evm\.now\/tx\/0x[0-9a-fA-F]{64}$/, `Invalid transaction link for ${slug}`);
+    }
+  }
+});
+
+test("releaseDate requires a complete, valid calendar date", () => {
+  for (const releaseDate of [
+    undefined, 20261201, "2026-12", "2026-2-01", "2025-02-29", "2026-04-31",
+    "2026-00-01", "2026-12-00", "2026-12-01T00:00:00Z",
+  ]) {
     assert.throws(
-      () => parseModelEntry({ ...copyValid(), month }, `${valid.slug}.json`),
+      () => parseModelEntry({ ...copyValid(), releaseDate }, `${valid.slug}.json`),
       /failed schema validation/,
     );
   }
 });
 
-test("release dates after the current UTC month are rejected", () => {
-  for (const [year, month] of [[2026, 10], [2026, 12], [2027, 1]]) {
+test("release dates after today in UTC are rejected, even in the same month", () => {
+  for (const releaseDate of ["2026-09-11", "2026-10-01", "2027-01-01"]) {
     assert.throws(
-      () => parseModelEntry({ ...copyValid(), year, month }, `${valid.slug}.json`, 2026, 9),
+      () => parseModelEntry({ ...copyValid(), releaseDate }, `${valid.slug}.json`, "2026-09-10"),
       /is in the future/,
     );
   }
 });
 
-test("the current month and past release dates are accepted", () => {
-  for (const [year, month] of [[2026, 9], [2026, 8], [2025, 12]]) {
+test("today and past dates, including leap days, are accepted", () => {
+  for (const releaseDate of ["2026-09-10", "2026-09-09", "2024-02-29"]) {
     assert.doesNotThrow(
-      () => parseModelEntry({ ...copyValid(), year, month }, `${valid.slug}.json`, 2026, 9),
+      () => parseModelEntry({ ...copyValid(), releaseDate }, `${valid.slug}.json`, "2026-09-10"),
     );
   }
 });
 
-test("registry sorts by year and month, with alphabetical ties and later additions last", (t) => {
+test("registry sorts by full date and uses slug only for same-day ties", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "model-order-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, "models"));
-  for (const [slug, year, month] of [
-    ["a-new-model", 2025, 9],
-    ["remanence", 2025, 8],
-    ["z-previous-year", 2024, 12],
-    ["z-earlier-month", 2025, 1],
-    ["a-same-month", 2025, 8],
+  for (const [slug, releaseDate] of [
+    ["a-new-model", "2025-08-10"],
+    ["z-same-day", "2025-08-09"],
+    ["z-previous-year", "2024-12-31"],
+    ["z-earlier-month", "2025-01-01"],
+    ["b-same-day", "2025-08-09"],
   ] as const) {
     fs.writeFileSync(
       path.join(root, "models", `${slug}.json`),
-      JSON.stringify({ ...copyValid(), slug, year, month }),
+      JSON.stringify({ ...copyValid(), slug, releaseDate }),
     );
   }
   assert.deepEqual(loadModels(root).map(({ slug }) => slug), [
     "z-previous-year",
     "z-earlier-month",
-    "a-same-month",
-    "remanence",
+    "b-same-day",
+    "z-same-day",
     "a-new-model",
   ]);
 });

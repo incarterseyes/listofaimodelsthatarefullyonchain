@@ -2,9 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import Page from "@/app/page";
 import { EntryAccordion } from "@/components/EntryAccordion";
 import { loadModels } from "@/lib/models";
 import { runError } from "@/lib/runMessages";
+
+test("the catalog starts with every model collapsed", () => {
+  const markup = renderToStaticMarkup(createElement(Page));
+  const entries = markup.match(/<details class="accordion"[^>]*>/g) ?? [];
+  assert.equal(entries.length, loadModels().length);
+  for (const entry of entries) assert.doesNotMatch(entry, /\sopen\b/);
+});
 
 test("entry actions describe what visitors get", () => {
   const models = loadModels();
@@ -18,7 +26,7 @@ test("entry actions describe what visitors get", () => {
     const entry = models.find((model) => model.slug === slug);
     assert.ok(entry);
     const markup = renderToStaticMarkup(createElement(EntryAccordion, {
-      entry, index: 1, defaultOpen: true,
+      entry, index: 1,
     }));
     assert.ok(markup.includes(label), slug);
     assert.doesNotMatch(markup, /live check|run check|byte-for-byte|expectedReturnBytes/i);

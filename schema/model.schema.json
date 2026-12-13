@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/incarterseyes/listofaimodelsthatarefullyonchain/schema/model.schema.json",
   "title": "Onchain Model Registry entry",
-  "description": "One neural network that is stored fully on Ethereum mainnet. Ethereum mainnet must store both the weights and the code that runs the model or draws its output. The file name must be <slug>.json.",
+  "description": "Ethereum mainnet must contain the full inference or rendering program. Weights may be stored directly or derived deterministically from onchain data using onchain code. Training is optional. The file name must be <slug>.json.",
   "type": "object",
-  "required": ["slug", "title", "author", "year", "month", "address", "facts", "description", "call", "links"],
+  "required": ["slug", "title", "author", "releaseDate", "address", "facts", "description", "call", "links"],
   "additionalProperties": false,
   "properties": {
     "slug": {
@@ -14,8 +14,11 @@
     },
     "title": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" },
     "author": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
-    "year": { "type": "integer", "minimum": 2015, "maximum": 2100, "description": "The year of the model's release on mainnet." },
-    "month": { "type": "integer", "minimum": 1, "maximum": 12, "description": "The month of the model's release on mainnet (1–12). For a shared contract, use the project's release date, not the deployment date of the core contract." },
+    "releaseDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Mainnet release date (YYYY-MM-DD). Use the UTC creation date for a dedicated contract or the project's launch date for a shared contract."
+    },
     "address": {
       "type": "string",
       "pattern": "^0x[0-9a-fA-F]{40}$",

@@ -7,6 +7,11 @@ import { prepareCall, UINT256_MAX } from "./callInput";
 import { decodeReplay, isChatTarget, prepareChatPrompt, prepareTokenRead } from "./chatInput";
 
 const ajv = new Ajv2020({ allErrors: true });
+ajv.addFormat("date", (value: string) => {
+  // Reject normalized dates such as February 30 as well as non-ISO input.
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+});
 const matchesSchema = ajv.compile(schema);
 
 // The fixed facts vocabulary. The facts answer a first-time reader's questions
@@ -44,17 +49,13 @@ export function contractLinkUrl(address: string): string {
   return `https://evm.now/address/${address}`;
 }
 
-function semanticProblems(
-  entry: ModelEntry,
-  currentYear: number,
-  currentMonth: number,
-): string[] {
+function semanticProblems(entry: ModelEntry, today: string): string[] {
   const problems: string[] = [];
 
-  if (entry.year > currentYear) {
-    problems.push(`year ${entry.year} is in the future`);
-  } else if (entry.year === currentYear && entry.month > currentMonth) {
-    problems.push(`month ${entry.month} of ${entry.year} is in the future`);
+  if (entry.releaseDate < "2015-01-01" || entry.releaseDate > "2100-12-31") {
+    problems.push("releaseDate must be between 2015 and 2100");
+  } else if (entry.releaseDate > today) {
+    problems.push(`releaseDate ${entry.releaseDate} is in the future`);
   }
 
   const factLabels = new Set<string>();
@@ -190,8 +191,7 @@ function semanticProblems(
 export function parseModelEntry(
   raw: unknown,
   file: string,
-  currentYear = new Date().getUTCFullYear(),
-  currentMonth = new Date().getUTCMonth() + 1,
+  today = new Date().toISOString().slice(0, 10),
 ): ModelEntry {
   if (!matchesSchema(raw)) {
     throw new Error(
@@ -207,7 +207,7 @@ export function parseModelEntry(
     );
   }
 
-  const problems = semanticProblems(entry, currentYear, currentMonth);
+  const problems = semanticProblems(entry, today);
   if (problems.length > 0) {
     throw new Error(`models/${file} failed registry validation:\n${problems.join("\n")}`);
   }
@@ -243,9 +243,6 @@ export function loadModels(root = process.cwd()): ModelEntry[] {
   }
 
   return entries.sort(
-    (a, b) =>
-      a.year - b.year ||
-      a.month - b.month ||
-      a.slug.localeCompare(b.slug),
+    (a, b) => a.releaseDate.localeCompare(b.releaseDate) || a.slug.localeCompare(b.slug),
   );
 }

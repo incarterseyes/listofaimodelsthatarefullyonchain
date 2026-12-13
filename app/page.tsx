@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { loadModels } from "@/lib/models";
 import { Card } from "@/components/Card";
 import { SimpleTable } from "@/components/SimpleTable";
@@ -31,7 +32,7 @@ const TERMS: [string, string][] = [
   ],
   [
     "DERIVED AT READ TIME",
-    "Weights calculated fresh from live onchain activity each time the model runs, rather than saved in advance. Given the same block, the calculation always produces the same weights.",
+    "The program calculates weights when it runs. It can use a stored seed or a snapshot of activity on Ethereum. The same data always produces the same weights.",
   ],
   [
     "NFT",
@@ -59,10 +60,32 @@ export default function Page() {
       <main id="content">
         <section className="hero" aria-label="Registry overview">
           <p className="hero-lead">
-            Every neural network on this list keeps its code and weights on
-            Ethereum. Open an entry to try a model, see what it makes, or
+            Every neural network on this list runs using only code and data
+            from Ethereum. Open an entry to try a model, see what it makes, or
             explore the code behind it. No wallet needed.
           </p>
+          <Card title="METHOD" id="method">
+            <p className="text">
+              Ethereum mainnet must store the complete program. It can run
+              directly on Ethereum or in your browser. Some networks read
+              stored weights. Others calculate them from onchain data, such
+              as a stored seed. The same data must always produce the same
+              weights. Training is optional.
+            </p>
+            <p className="text">
+              I review the contract and try the model before adding it here.
+              To suggest a model or correct an entry, open a{" "}
+              <a
+                href={REPO}
+                data-destination="GITHUB"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                pull request on GitHub
+              </a>
+              .
+            </p>
+          </Card>
           <div className="telemetry-strip">
             <p className="telemetry-stats">
               <span>{models.length} MODELS</span>
@@ -71,8 +94,8 @@ export default function Page() {
               </span>
               <span>ETHEREUM MAINNET</span>
             </p>
-            <a className="telemetry-jump" href="#method">
-              ↓ METHOD &amp; TERMS
+            <a className="telemetry-jump" href="#terms">
+              ↓ GLOSSARY
             </a>
           </div>
         </section>
@@ -89,12 +112,7 @@ export default function Page() {
             <span className="col-year">YEAR</span>
           </div>
           {models.map((model, index) => (
-            <EntryAccordion
-              key={model.slug}
-              entry={model}
-              index={index + 1}
-              defaultOpen={index === models.length - 1}
-            />
+            <EntryAccordion key={model.slug} entry={model} index={index + 1} />
           ))}
           <p className="catalog-footnote">
             Your browser sends inputs to public Ethereum servers. Please leave
@@ -104,33 +122,28 @@ export default function Page() {
 
         <hr className="rule" />
 
-        <div className="footer-cards">
-          <Card title="METHOD" id="method">
-            <p className="text">
-              To make the list, a neural network must have both its code and
-              its weights on Ethereum mainnet. Some models run directly on
-              Ethereum. Others run in your browser using code stored onchain.
-            </p>
-            <p className="text">
-              I review the contract and try the model before adding it here.
-              To suggest a model or correct an entry, open a{" "}
-              <a href={REPO} target="_blank" rel="noopener noreferrer">
-                pull request on GitHub
-              </a>
-              .
-            </p>
-          </Card>
-
-          <Card title="TERMS" id="terms">
-            <SimpleTable
-              caption="Terms used on this page"
-              rows={TERMS}
-              firstColumnHeader
-              wrap
-            />
-          </Card>
-        </div>
+        <Card title="GLOSSARY" id="terms">
+          <SimpleTable
+            caption="Terms used on this page"
+            rows={TERMS}
+            firstColumnHeader
+            wrap
+          />
+        </Card>
       </main>
+
+      <footer className="site-footer">
+        <span>© 2026 Carter Robertson</span>
+        <Link href="/license/">MIT License</Link>
+        <a
+          href="https://x.com/InCartersEyes"
+          data-destination="X"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          @InCartersEyes
+        </a>
+      </footer>
     </div>
   );
 }

@@ -47,8 +47,7 @@ export interface ModelEntry {
   slug: string;
   title: string;
   author: string;
-  year: number;
-  month: number;
+  releaseDate: string;
   address: `0x${string}`;
   facts: [string, string][];
   description: string;

@@ -1,91 +1,47 @@
 # ONCHAIN MODEL REGISTRY
 
-**Live site: [listofaimodelsthatarefullyonchain.com](https://listofaimodelsthatarefullyonchain.com)**
-
-A registry of neural networks whose weights and code live permanently on
-Ethereum mainnet. Open an entry to run a model, read its code, or see
-its saved state. No wallet is required.
-
-## Trying a model
-
-Start with the example or enter your own input. **Use example** resets the
-input without sending a request. Editing the input clears the previous result.
-Your browser sends submitted inputs to public Ethereum servers.
-
-| Model | Custom input |
-| --- | --- |
-| Aragnation | Program part 0–6, within project 401 |
-| INCHAINPEPEGAN | Token ID (the generator also draws unminted IDs) |
-| CONCRETE | 128-bit seed, in decimal or `0x` hexadecimal |
-| I. | Program part 0–23, within project 0 |
-| AUTOMATE ATTENTION | 1–512 vocabulary token IDs (0–2047), separated by spaces or commas |
-| SLONKS | CryptoPunk number 0–9999 |
-| HELLO WORLD COMPUTER | Lowercase letters and spaces; at most 8 words and 64 bytes |
-| THE MARKET IS TALKING | Block number for saved inputs and mood |
-| remanence | Existing token ID; burned tokens cannot return an image |
-| FEDERATION | Revealed token ID from 1 to 100 |
-| LEARNED FLIGHT | Revealed token ID from 1 to 106 |
-| CHATEVM | A minted token ID to replay or a short message to answer |
-
-**View code** shows a stored program part. **View snapshot** reads saved
-market data. **View weights** shows the perceptron and offers a separate
-button to play in a sandboxed frame.
-
-## Before merging
-
-Review the deployed source, confirm where the weights and program live, and
-inspect the model's output. Run `npm run check` and `npm run verify`.
-The latter runs each example and reports detailed diagnostics. The browser
-and CLI require at least two providers to agree on the same block, contract
-code and result. Both decode the result using the entry's preview format.
-A valid result can change in size as the model or its inputs change.
+A public list of neural networks that run using only code and data from Ethereum mainnet.
+Visit [listofaimodelsthatarefullyonchain.com](https://listofaimodelsthatarefullyonchain.com)
+to try a model, read its code, or explore its output. No wallet required.
 
 ## What qualifies
 
-A neural network qualifies only if Ethereum mainnet stores both its weights and
-its execution or rendering code. The model can run inside the EVM via a
-read-only `eth_call`, or in the visitor's browser from onchain code and weights;
-each entry's description states which.
+Ethereum mainnet must store the complete program that runs the network or
+renders its output. The program can read stored weights or calculate them
+from onchain data. The same data must always produce the same weights.
+Training is optional. Models can run inside Ethereum or in a browser.
 
-Proofs of offchain inference (ZK or optimistic) do not qualify, nor do pointers
-to weights or code stored offchain (such as IPFS or Arweave).
+A stored result, a proof of offchain inference, or a link to files on IPFS,
+Arweave, or a server doesn’t qualify.
 
-## Add a model
+## List of models
 
-Each model is defined by one JSON file in [`models/`](models/). The build and
-test suite validate every entry against
-[`schema/model.schema.json`](schema/model.schema.json) and semantic rules in
-[`lib/models.ts`](lib/models.ts), including fixed `facts` labels and exact
-EIP-55 checksummed `CONTRACT` links. See [CONTRIBUTING.md](CONTRIBUTING.md).
+| Model | Author | Release date |
+| --- | --- | --- |
+| [陰XOR陽](https://listofaimodelsthatarefullyonchain.com/#xor-by-nahiko) | nahiko | [2021-08-09](https://evm.now/tx/0xc1f5fd6c92d47b9afc3301da35dabcd91d0958a10a1fe108e9a66c3ccf16b69b) |
+| [ARAGNATION](https://listofaimodelsthatarefullyonchain.com/#aragnation) | Devi Parikh and Abhishek Das | [2023-02-06](https://www.artblocks.io/collection/aragnation-by-devi-parikh-and-abhishek-das) |
+| [INCHAINPEPEGAN](https://listofaimodelsthatarefullyonchain.com/#inchainpepegan) | lifeonchain | [2023-02-27](https://evm.now/tx/0xb9f8fe4dc00c31b9422c1baa1539147e3af6d53d893b5ae1e0d12ec4e9ad1abb) |
+| [CONCRETE](https://listofaimodelsthatarefullyonchain.com/#concrete-by-higgs) | Higgs × diid | [2025-02-25](https://evm.now/tx/0x873852e1ecc9b3d54956d0f95f9c656916bc70963e6b4d316cd85dc9e90e0b0c) |
+| [I.](https://listofaimodelsthatarefullyonchain.com/#i-by-ryley-o) | ryley-o.eth | [2025-03-06](https://ryley.studio/i) |
+| [ARTIFICIAL AFTER ALL](https://listofaimodelsthatarefullyonchain.com/#artificial-after-all) | Han Saglam | [2026-04-14](https://evm.now/tx/0x7742a9ea9f23d9c7cc6a2677f0e0348c565e830f0734ed12dd8d994416705677) |
+| [AUTOMATE ATTENTION](https://listofaimodelsthatarefullyonchain.com/#automate-attention) | diid | [2026-04-23](https://evm.now/tx/0xc06f7d7ae1708ecda4d463d0c7bf0178c779f8a621ddc2668317f8b8c1dc11f6) |
+| [SLONKS](https://listofaimodelsthatarefullyonchain.com/#slonks) | Blockhash | [2026-05-01](https://evm.now/tx/0x94b5327d205d2a80729bebb8c96a0ebe9d67022d739539e2a39b776e941c48d8) |
+| [HELLO WORLD COMPUTER](https://listofaimodelsthatarefullyonchain.com/#hello-world-computer) | Han × 1001 | [2026-06-20](https://evm.now/tx/0x174d62578a947c12b91443004895016f2e499db9d47d0a5c86b058ef16bba139) |
+| [THE MARKET IS TALKING](https://listofaimodelsthatarefullyonchain.com/#the-market-is-talking) | FelixFelixFelix | [2026-06-24](https://evm.now/tx/0x71fce3f4ed8b2b01fe913ede235a70a76759b934308a779b3a0431b826b506be) |
+| [remanence](https://listofaimodelsthatarefullyonchain.com/#remanence) | diid | [2026-08-26](https://evm.now/tx/0x47e5c0019bc6fa343f20ebbcf95a0667803553e354655696c21c2e283d598904) |
+| [PERCEPTION CHAMBER CANARY](https://listofaimodelsthatarefullyonchain.com/#perception-chamber-canary) | CypherDAO | [2026-09-17](https://evm.now/tx/0x3315b2554a0b9ce928ee297371ef2d611095057a4dbdc0d249b87aad1bd11144) |
+| [FACE TO FACE](https://listofaimodelsthatarefullyonchain.com/#face-to-face) | Han Saglam | [2026-11-25](https://evm.now/tx/0xb4b508a128452e5e727573c65090abf7e5880326bc6b865b3009c73edf1e63d2) |
+| [FEDERATION](https://listofaimodelsthatarefullyonchain.com/#federation) | Gareth Oyston | [2026-12-07](https://evm.now/tx/0x4544873fbb74a3c8fe89018be2297ab5059300470949d0154c69a3d1ee999e10) |
+| [LEARNED FLIGHT](https://listofaimodelsthatarefullyonchain.com/#learned-flight) | Gareth Oyston | [2026-12-08](https://evm.now/tx/0x080a03b9d5c1a2fc6f4ce18d93a66b070b90293ba25a5ff2a8e100fafe245eea) |
+| [BYZANTINE](https://listofaimodelsthatarefullyonchain.com/#byzantine) | Gareth Oyston | [2026-12-09](https://evm.now/tx/0x4461182b79847833e085b48444c2c60a4585c03cfa924738a6e53c8b3ba7b204) |
+| [CHATEVM](https://listofaimodelsthatarefullyonchain.com/#chatevm) | ryley-o.eth | [2026-12-10](https://evm.now/tx/0xffad1003c182b5797e446ee79fb0e51d3426684af3edb6027e6f929ced81f080) |
 
-## Develop
+## Contributing
 
-```sh
-npm install
-npm run dev        # local development server
-npm run check      # typecheck, lint, and tests (schema and registry rules)
-npm run verify     # live multi-RPC verification of every entry
-npm run build      # static export to out/
-```
-
-The app uses Next.js 16 with the App Router and `output: "export"`. There is no
-application server or database. Requests go directly from the
-visitor's browser to the public RPC endpoints in
-[`lib/ethCall.ts`](lib/ethCall.ts).
-
-## Deploy
-
-Vercel builds the static export and publishes it on every push to `main`, with
-preview deployments for pull requests.
-
-Set `NEXT_PUBLIC_SITE_URL` to the exact production origin for public releases
-(configured for Production only in Vercel). When unset, the build omits
-canonical and Open Graph URLs so preview builds never claim the production
-domain.
-
-Exported asset URLs assume the site is hosted at an origin root. A subpath
-deployment requires a matching Next.js `basePath` configuration and a rebuild.
+Start with the [entry template](templates/model.json). Add a row to the
+[list of models](#list-of-models) and link the release date to its source.
+Follow the [contribution guide](CONTRIBUTING.md) and open one pull request per model.
 
 ## License
 
-[MIT](LICENSE)
+[MIT License](LICENSE) © 2026 Carter Robertson

@@ -1,0 +1,24 @@
+{
+  "slug": "<filename without .json, in kebab-case>",
+  "title": "<Model title>",
+  "author": "<Creator name or handle>",
+  "releaseDate": "<YYYY-MM-DD>",
+  "address": "<Ethereum mainnet address>",
+  "facts": [
+    ["TYPE", "<Neural network architecture>"],
+    ["SIZE", "<Include a number and unit, e.g. 66 weights>"],
+    ["STORAGE", "<Explain using contract storage, data contracts, bytecode, or derived at read time>"],
+    ["OUTPUT", "<What the model produces>"]
+  ],
+  "description": "<Explain what the model does, how it gets its weights, and where it runs.>",
+  "call": {
+    "calldata": "<0x-prefixed hex for a reproducible read-only call>",
+    "note": "<Explain what the example call returns.>"
+  },
+  "links": [
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/<Ethereum mainnet address>"
+    }
+  ]
+}
