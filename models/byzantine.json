@@ -24,26 +24,25 @@
     ],
     [
       "OUTPUT",
-      "one 46x46 mosaic per token as an SVG, drawn tarnished when the rule rejects that token's client"
+      "one SVG mosaic per token with a 46×46 tile field and a decorative border"
     ]
   ],
-  "description": "Byzantine holds the weights of 100 clients from one round of federated learning. Eighty trained honestly and twenty were poisoned, and the contract is not told which. Each client's 129 numbers live in a data contract, and Ethereum runs that client's network over a 46-by-46 mosaic to draw the token. The contract also applies the aggregation rule itself: a coordinate-wise median, each client's distance from it, and rejection beyond six times the median deviation. Rejected tokens are drawn tarnished.",
+  "description": "Byzantine turns one round of federated learning into 100 mosaics. Eighty clients trained honestly and twenty submitted poisoned weights. The contract must decide which clients to trust from their weights alone. A data contract stores all the weights on Ethereum. For each token, Ethereum runs one client’s network to draw a 23×23 quadrant, then mirrors it three times to form a 46×46 field. Rejected clients’ mosaics look tarnished and have missing tiles.",
   "call": {
     "calldata": "0xc87b56dd0000000000000000000000000000000000000000000000000000000000000013",
-    "expectedReturnBytes": 7424,
-    "note": "tokenURI(tokenId) runs that token's client network over every tile of the mosaic inside Ethereum, and applies the aggregation rule over all revealed clients to decide trusted or tarnished.",
+    "note": "Choose a token to see its mosaic. Each new reveal can change which clients the contract trusts, so a mosaic can gain or lose tiles.",
     "input": {
       "kind": "uint",
       "label": "TOKEN ID",
       "example": "19",
-      "hint": "Enter a token ID from 1 to 100. Revealed tokens return a mosaic; unrevealed ones return a placeholder, and the call reverts for tokens not yet minted.",
+      "hint": "Enter a minted token ID from 1 to 100. Unrevealed tokens show a placeholder.",
       "word": 0,
       "max": "100"
-    },
-    "manualReturn": "token-uri"
+    }
   },
   "preview": {
-    "kind": "token-uri"
+    "kind": "token-uri",
+    "note": "The contract measures each revealed client’s L1 distance from the coordinate-wise lower median. It rejects distances above the median distance plus six times the median absolute deviation."
   },
   "links": [
     {
