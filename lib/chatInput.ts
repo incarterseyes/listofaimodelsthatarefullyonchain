@@ -1,8 +1,6 @@
 import {
   abiWord,
   bytesToHex,
-  decodeChatAnswer,
-  decodeChatExchange,
   hexToBytes,
   wordAt,
   type ChatExchange,
@@ -56,18 +54,8 @@ export function randomSeed(): `0x${string}` {
   return `0x${bytesToHex(bytes)}`;
 }
 
-// A replay of the registered example keeps the exact size check. Any other
-// replay is checked for the Answer format after the servers agree.
 function replayTarget(target: ChatTarget, calldata: `0x${string}`): PreparedCallTarget {
-  const { slug, address, preview, call } = target;
-  return {
-    slug,
-    address,
-    preview,
-    call: calldata === call.calldata.toLowerCase()
-      ? { calldata, note: call.note, expectedReturnBytes: call.expectedReturnBytes }
-      : { calldata, note: call.note, returnShape: "chat-answer" },
-  };
+  return { ...target, call: { calldata, note: target.call.note } };
 }
 
 export function parseTokenId(target: ChatTarget, raw: string): bigint {
@@ -83,19 +71,9 @@ export function prepareTokenRead(target: ChatTarget, raw: string): PreparedCallT
     call: {
       calldata: `${token.selector}${abiWord(parseTokenId(target, raw))}`.toLowerCase() as `0x${string}`,
       note: "",
-      returnShape: "chat-exchange",
     },
+    preview: { kind: "chat-exchange" },
   };
-}
-
-export function decodeTokenRead(bytes: string): ChatExchange | null {
-  const decoded = hexToBytes(bytes);
-  return decoded ? decodeChatExchange(decoded) : null;
-}
-
-export function decodeReplayAnswer(bytes: string): ChatExchange | null {
-  const decoded = hexToBytes(bytes);
-  return decoded ? decodeChatAnswer(decoded) : null;
 }
 
 // Step 2 of TOKEN mode: replay the stored message with the stored seed.

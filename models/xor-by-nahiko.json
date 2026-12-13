@@ -26,8 +26,7 @@
   "description": "Three neurons in two layers compute XOR, a classic logic rule that answers true only when its two inputs disagree. Created in August 2021 as a one-of-one NFT, the piece lets the artist set one input and the collector set the other, turning their pair of choices into yin, yang, or a blend. Its weights sit as fixed numbers in contract storage for anyone to inspect, and the network runs completely inside Ethereum.",
   "call": {
     "calldata": "0xffcc9883",
-    "expectedReturnBytes": 32,
-    "note": "isYingYang() runs the three-neuron network inside Ethereum on the two stored inputs and returns its XOR answer as true or false."
+    "note": "See whether the artist and the collector chose different inputs. If they did, the answer is true."
   },
   "preview": {
     "kind": "fields",

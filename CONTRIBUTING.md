@@ -38,9 +38,8 @@ What does **not** qualify:
 6. Set `call.calldata` to the pre-encoded hex calldata for the function that
    runs the model or returns its renderer program. It must have an even number
    of hex digits.
-7. Set `call.expectedReturnBytes` to the exact length of the raw JSON-RPC
-   result, including ABI framing. For example, a dynamic 1024-byte payload
-   returns 1088 raw bytes: a 32-byte offset, a 32-byte length, and the payload.
+7. Choose a `preview` format that can display the result. Try both the example
+   and a different input if the model supports one. The output can vary in size.
 8. Fill in `links` (see "Links" below). The `CONTRACT` link must point to the
    entry's exact EIP-55 checksummed `address` on evm.now. `SITE` and `ABOUT`
    are optional.
@@ -119,7 +118,7 @@ once.
 ## Output preview (optional, encouraged)
 
 The optional `preview` field declares how to decode raw returned bytes into a
-human-readable result after a live check passes. Choose the `kind` that matches
+human-readable result for every input. Choose the `kind` that matches
 your call's return type (`schema/model.schema.json` has the full shapes):
 
 - `grayscale-image`: one byte per pixel, row by row, either raw or in ABI
@@ -145,19 +144,17 @@ your call's return type (`schema/model.schema.json` has the full shapes):
   of signed weights. An optional `play` object names a second call to the same
   contract that returns a self-contained HTML page, plus up to four `intro`
   lines. The site runs that call only when a visitor presses PLAY, requires the
-  same agreement between servers, and runs the page in a sandboxed frame. Its
-  size may change, so only the registered call has a fixed size.
+  same agreement between servers, and runs the page in a sandboxed frame.
 
-Validation checks the preview against `expectedReturnBytes`. Add a `note` when
-the preview cannot show everything (for example, when token IDs need an
-offchain vocabulary to become text).
+Add a `note` when the preview cannot show everything. For example, some
+token IDs need an offchain vocabulary to become text.
 
 ## Custom inputs
 
-Keep `call.calldata` and `call.expectedReturnBytes` as a reproducible example
-for `npm run verify`. Add `call.input` when the registered read-only function accepts an
-argument that visitors can vary. Every input needs `label`, `hint`, and
-`example`, and `example` must encode to the exact registered calldata.
+Keep `call.calldata` as a reproducible example for `npm run verify`. Add
+`call.input` when the function accepts an argument that visitors can vary.
+Every input needs `label`, `hint`, and `example`. The example must encode to
+the exact registered calldata.
 
 - `uint`: `word` is the zero-based position of the argument word to replace,
   and `max` is a decimal string. IDs use decimal digits; set `allowHex: true`
@@ -181,7 +178,7 @@ argument that visitors can vary. Every input needs `label`, `hint`, and
   the visitor's words with a random seed. Both reads need the same agreement
   between servers. `example` is a token ID, and `npm run verify` checks that
   its stored message and seed encode to the registered calldata and return the
-  stored reply. Use the `chat-answer` preview, without `manualReturn`.
+  stored reply. Use the `chat-answer` preview.
 
 Verify types and limits against the deployed contract source. For example, the
 text limits come from `FeatureExtraction.extract` in [HELLO WORLD COMPUTER's
@@ -190,12 +187,9 @@ and the 512-token limit comes from the attention buffers in [OnChainLMv2's
 verified source](https://repo.sourcify.dev/1/0x5f8e7d750e75b44747c058a204d8dea0d18fa5d3).
 Public RPC endpoints may still reject expensive calls within those limits.
 
-When a custom input can change the output length, set `call.manualReturn` to
-`text`, `svg`, `token-uri`, or `market-state` and use the matching preview.
-After at least two RPC endpoints agree on the block, bytecode, and raw bytes,
-the site validates ABI offsets, lengths, and padding before decoding. The
-registered example still requires an exact `expectedReturnBytes` match, and
-both paths require multi-RPC byte-for-byte agreement.
+Use the same `preview` for the example and custom inputs. After the servers
+agree on the result, the site decodes it using that format. It rejects malformed
+output, including invalid ABI offsets, lengths and padding.
 
 ## PR checklist
 

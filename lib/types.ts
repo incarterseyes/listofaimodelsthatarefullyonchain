@@ -1,7 +1,6 @@
 export type PreviewFieldType = "bool" | "uint8" | "uint256" | "int256";
 
-// Declares how to decode the returned bytes of a passed live check into a
-// preview that a person can read. components/OutputPreview.tsx shows it.
+// The same format decodes examples and custom inputs.
 export type OutputPreview =
   | { kind: "grayscale-image"; width: number; height: number; note?: string }
   | {
@@ -25,13 +24,8 @@ export type OutputPreview =
   | { kind: "html-page"; note?: string }
   | { kind: "chat-answer"; note?: string };
 
-export type ManualReturnShape = "text" | "svg" | "token-uri" | "market-state";
-
-export type ReturnShape =
-  | ManualReturnShape
-  | "html-page"
-  | "chat-answer"
-  | "chat-exchange";
+// A stored chat exchange is an intermediate read, never a registry entry.
+export type ReturnFormat = OutputPreview | { kind: "chat-exchange" };
 
 type InputDetails = { label: string; example: string; hint: string };
 export type CallInput = InputDetails & (
@@ -60,12 +54,8 @@ export interface ModelEntry {
   description: string;
   call: {
     calldata: `0x${string}`;
-    expectedReturnBytes: number;
     note: string;
     input?: CallInput;
-    // A custom input can change the length of the encoded result. `npm run verify`
-    // still checks the exact expectedReturnBytes of the registered example above.
-    manualReturn?: ManualReturnShape;
   };
   links: { label: string; url: string }[];
   preview?: OutputPreview;
@@ -76,9 +66,6 @@ export type CallTarget = Pick<
   "slug" | "address" | "call" | "preview"
 >;
 
-export type PreparedCallTarget = Omit<CallTarget, "call"> & {
-  call: { calldata: `0x${string}`; note: string } & (
-    | { expectedReturnBytes: number; returnShape?: never }
-    | { expectedReturnBytes?: never; returnShape: ReturnShape }
-  );
+export type PreparedCallTarget = Omit<CallTarget, "preview"> & {
+  preview?: ReturnFormat;
 };

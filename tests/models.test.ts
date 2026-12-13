@@ -132,20 +132,11 @@ test("STORAGE values must name where the weights live", () => {
   );
 });
 
-test("previews must match the declared return size", () => {
+test("entries need no output size and older submissions still load", () => {
   const entry = copyValid();
-  entry.preview = {
-    kind: "fields",
-    fields: [
-      { label: "A", type: "bool" },
-      { label: "B", type: "bool" },
-    ],
-  };
-  entry.call.expectedReturnBytes = 32;
-  assert.throws(
-    () => parseModelEntry(entry, `${entry.slug}.json`),
-    /preview declares 2 fields \(64 bytes\) but expectedReturnBytes is 32/,
-  );
+  assert.ok(!("expectedReturnBytes" in entry.call));
+  const legacy = { ...entry, call: { ...entry.call, expectedReturnBytes: 7424, manualReturn: "token-uri" } };
+  assert.doesNotThrow(() => parseModelEntry(legacy, `${entry.slug}.json`));
 });
 
 test("unknown link labels and duplicate URLs are rejected", () => {

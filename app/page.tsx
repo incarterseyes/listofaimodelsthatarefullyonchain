@@ -15,11 +15,7 @@ const TERMS: [string, string][] = [
   ],
   [
     "BLOCK",
-    "A numbered batch of updates added to Ethereum together, like a new page in a shared ledger. Live checks read every server at the same block so their answers match.",
-  ],
-  [
-    "BYTE",
-    "A basic unit of digital data: eight bits, enough for one number from 0 to 255. Raw results display each byte as two hexadecimal characters (0–9 and a–f).",
+    "A group of transactions recorded together on Ethereum. A block number lets you look up the state of a contract at that point in time.",
   ],
   [
     "CONTRACT STORAGE",
@@ -43,7 +39,7 @@ const TERMS: [string, string][] = [
   ],
   [
     "SEED",
-    "A starting number fed into a model to steer what it generates. The same seed always produces the exact same output.",
+    "A starting number that helps a model choose what to generate. Changing it can give you a different result.",
   ],
 ];
 
@@ -63,13 +59,9 @@ export default function Page() {
       <main id="content">
         <section className="hero" aria-label="Registry overview">
           <p className="hero-lead">
-            A neural network learns from examples, distilling what it knows into
-            numbers called weights. Every model here keeps both its weights and
-            its code on Ethereum mainnet (the world computer, a public network
-            of machines sharing one unchangeable record), with no outside
-            servers or file hosts. Each is a contract, a program fixed at a
-            public address. Open any entry to run a live check from your browser
-            and watch it answer.
+            Every neural network on this list keeps its code and weights on
+            Ethereum. Open an entry to try a model, see what it makes, or
+            explore the code behind it. No wallet needed.
           </p>
           <div className="telemetry-strip">
             <p className="telemetry-stats">
@@ -105,9 +97,8 @@ export default function Page() {
             />
           ))}
           <p className="catalog-footnote">
-            Live checks ask several independent public Ethereum servers directly
-            from your browser, passing only when at least two agree on the exact
-            block, contract code, and answer.
+            Your browser sends inputs to public Ethereum servers. Please leave
+            personal information out of your prompts.
           </p>
         </section>
 
@@ -116,24 +107,13 @@ export default function Page() {
         <div className="footer-cards">
           <Card title="METHOD" id="method">
             <p className="text">
-              A model qualifies only when Ethereum mainnet holds both its
-              learned weights and the code that runs it, never external file
-              networks, outside servers, or offchain computers that run the
-              network elsewhere and post only a proof of the answer. Each entry
-              states where the computation actually happens: inside Ethereum
-              itself, or inside your browser using code and data read straight
-              from Ethereum.
+              To make the list, a neural network must have both its code and
+              its weights on Ethereum mainnet. Some models run directly on
+              Ethereum. Others run in your browser using code stored onchain.
             </p>
             <p className="text">
-              Before each update goes live, automated checks verify every
-              entry&apos;s fields, links, and expected output size, then send
-              its registered call to several independent public Ethereum
-              servers. A check passes only when at least two servers return the
-              same contract code and the exact same bytes at the same block.
-              Automation proves that anyone can repeat the call; it cannot
-              verify what the code means, so a human reviewer also inspects the
-              source code and project evidence. To add or correct an entry, open
-              a{" "}
+              I review the contract and try the model before adding it here.
+              To suggest a model or correct an entry, open a{" "}
               <a href={REPO} target="_blank" rel="noopener noreferrer">
                 pull request on GitHub
               </a>

@@ -8,7 +8,6 @@ const target: CallTarget = {
   address: "0x0000000000000000000000000000000000000001",
   call: {
     calldata: "0x1234",
-    expectedReturnBytes: 1,
     note: "test call",
   },
 };
@@ -109,18 +108,42 @@ test("contract-supplied offchain URLs are never fetched", async (context) => {
   );
 });
 
-test("unexpected raw return sizes fail verification", async (context) => {
-  context.mock.method(globalThis, "fetch", async (
-    _input: RequestInfo | URL,
-    init?: RequestInit,
-  ) => successFor(requestMethod(init), "0x0001"),
-  );
+test("a registered token can change appearance and size between runs", async (context) => {
+  const token = {
+    ...target,
+    call: { ...target.call, expectedReturnBytes: 7424, manualReturn: "token-uri" },
+    preview: { kind: "token-uri" as const },
+  };
+  let output = "";
+  context.mock.method(globalThis, "fetch", async (_input: RequestInfo | URL, init?: RequestInit) =>
+    successFor(requestMethod(init), output));
+  const sizes = new Set<number>();
+  for (const svg of ["<svg/>", '<svg><path d="M0 0 L10 10 L5 7" fill="red"/></svg>']) {
+    const image = "data:image/svg+xml;base64," + btoa(svg);
+    output = stringResult("data:application/json;base64," + btoa(JSON.stringify({ image })));
+    const result = await performCall(token);
+    assert.ok(result.status === "returned" && result.decoded?.kind === "figure");
+    assert.equal(result.decoded.src, image);
+    sizes.add(result.byteLength);
+  }
+  assert.equal(sizes.size, 2);
+  for (const bad of ["bad JSON", "{}", '{"image":"https://example.com/img.svg"}']) {
+    output = stringResult("data:application/json;base64," + btoa(bad));
+    assert.equal((await performCall(token)).status, "invalid-output");
+  }
+});
 
-  assert.deepEqual(await performCall(target), {
-    status: "mismatch",
-    actualBytes: 2,
-    expectedBytes: 1,
-  });
+test("agreement alone cannot turn malformed fixed fields into an answer", async (context) => {
+  const entry: CallTarget = {
+    ...target,
+    preview: { kind: "fields", fields: [{ label: "Answer", type: "bool" }] },
+  };
+  let output = "0x01";
+  context.mock.method(globalThis, "fetch", async (_input: RequestInfo | URL, init?: RequestInit) =>
+    successFor(requestMethod(init), output));
+  assert.equal((await performCall(entry)).status, "invalid-output");
+  output = "0x" + "1".padStart(64, "0");
+  assert.equal((await performCall(entry)).status, "returned");
 });
 
 test("invalid JSON-RPC envelopes are never trusted", async (context) => {
@@ -487,7 +510,7 @@ test("transient provider throttling is retried once", async (context) => {
   assert.equal(throttledRequests, 2);
 });
 
-test("every outcome maps to stable user-facing copy", () => {
+test("maintainer diagnostics include provider details", () => {
   const observations = ["host-a: returned no bytes", "host-b: returned 1 byte"];
 
   assert.deepEqual(
@@ -508,10 +531,6 @@ test("every outcome maps to stable user-facing copy", () => {
     ok: false,
     message: "failed: the call returned no bytes.",
   });
-  assert.deepEqual(
-    describeResult({ status: "mismatch", actualBytes: 2, expectedBytes: 1 }),
-    { ok: false, message: "failed: the call returned 2 bytes, but the entry expects 1 byte." },
-  );
   assert.deepEqual(describeResult({ status: "no-code" }), {
     ok: false,
     message: "failed: no contract code exists at this address.",
@@ -546,7 +565,7 @@ test("every outcome maps to stable user-facing copy", () => {
 
 const dynamicTarget: PreparedCallTarget = {
   ...target,
-  call: { calldata: "0x1234", note: "custom input", returnShape: "svg" },
+  preview: { kind: "svg" },
 };
 
 function stringResult(value: string): string {
@@ -613,7 +632,7 @@ test("custom output is decoded once after agreement, and never for disagreement 
   });
   const entry: PreparedCallTarget = {
     ...target,
-    call: { calldata: target.call.calldata, note: "custom input", returnShape: "token-uri" },
+    preview: { kind: "token-uri" },
   };
   assert.equal((await performCall(entry)).status, "returned");
   assert.equal(decode.mock.callCount(), 1);
@@ -631,7 +650,7 @@ test("agreed empty program text passes output validation", async (context) => {
   context.mock.method(globalThis, "fetch", async (_input: RequestInfo | URL, init?: RequestInit) => successFor(requestMethod(init), output));
   const entry: PreparedCallTarget = {
     ...target,
-    call: { calldata: target.call.calldata, note: "custom input", returnShape: "text" },
+    preview: { kind: "text" },
   };
   const result = await performCall(entry);
   assert.equal(result.status, "returned");

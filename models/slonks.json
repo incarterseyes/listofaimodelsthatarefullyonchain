@@ -30,8 +30,7 @@
   "description": "Slonks redraws all 10,000 CryptoPunks, famous 24×24 pixel portraits, from memory inside Ethereum. A compact model boils each punk down to just 10 learned numbers; at every pixel, it scores 18 candidate colors and picks the winner. Nine permanent data contracts store all of the model's weights, and every calculation runs inside Ethereum. Trying to cram ten thousand faces into a tiny network leaves small, uncanny mistakes, and those glitches are the artwork.",
   "call": {
     "calldata": "0x045776c00000000000000000000000000000000000000000000000000000000000000000",
-    "expectedReturnBytes": 640,
-    "note": "renderSourcePixels(punkId) runs the model inside Ethereum for that punk and returns 576 palette numbers, one for each pixel in the 24×24 portrait.",
+    "note": "Choose a CryptoPunk to see a grayscale version of its portrait.",
     "input": {
       "kind": "uint",
       "label": "PUNK NUMBER",
@@ -45,7 +44,7 @@
     "kind": "grayscale-image",
     "width": 24,
     "height": 24,
-    "note": "Each returned byte picks a color from the 222-color CryptoPunks palette. This raw preview displays those index numbers as shades of gray rather than final colors."
+    "note": "This preview shows the 222 colors in the CryptoPunks palette as shades of gray."
   },
   "links": [
     {

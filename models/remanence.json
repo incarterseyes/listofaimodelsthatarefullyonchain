@@ -26,8 +26,7 @@
   "description": "remanence stores sixteen paintings on Ethereum not as finished pictures, but as compressed numerical fragments paired with a small neural network called a decoder, trained to rebuild them. Both the decoder's weights and the painting fragments live in onchain data contracts. A single read-only call runs every layer inside Ethereum and returns a complete 192×144 image. Collectors can reunite fragments to restore a painting, or splice pieces from different works into a hybrid chimera.",
   "call": {
     "calldata": "0xc87b56dd0000000000000000000000000000000000000000000000000000000000000065",
-    "expectedReturnBytes": 138464,
-    "note": "tokenURI(tokenId) runs the decoder inside Ethereum on that token's stored fragments and returns the rebuilt image.",
+    "note": "Choose a token to watch the network reconstruct its painting from stored fragments.",
     "input": {
       "kind": "uint",
       "label": "TOKEN ID",
@@ -35,8 +34,7 @@
       "hint": "Enter the ID of an existing token. A token that was never minted, or was later burned by its owner, cannot return an image.",
       "word": 0,
       "max": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
-    },
-    "manualReturn": "token-uri"
+    }
   },
   "preview": {
     "kind": "token-uri",
