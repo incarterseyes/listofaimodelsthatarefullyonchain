@@ -27,7 +27,7 @@
       "one flight per token as an SVG: the paths of 32 flyers over 64 steps, coloured by speed"
     ]
   ],
-  "description": "Learned Flight is 106 flights flown by one small neural network. Ten inputs, eight hidden units, two outputs and 106 whole-number weights, trained off-chain by trial and selection to hold a flock together and on course, then written into the contract as constants. A token's seed sets where the flock starts, where it is heading, and two circles that are never drawn. Ethereum flies 32 flyers for 64 steps and returns their paths as an SVG, coloured by speed.",
+  "description": "Learned Flight is 106 flights flown by one small neural network. The network was trained off-chain by trial and selection to keep the flock together and on course. Its 106 weights are stored as constants in the contract. A token's seed sets where the flock starts, where it is heading, and two circles that are never drawn. Ethereum flies 32 flyers for 64 steps and returns their paths as an SVG, coloured by speed.",
   "call": {
     "calldata": "0x3a11e5510000000000000000000000000000000000000000000000000000000000000001",
     "expectedReturnBytes": 65184,
