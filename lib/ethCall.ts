@@ -290,6 +290,7 @@ function byteCount(count: number): string {
 
 const SHAPE_NAMES: Record<ReturnFormat["kind"], string> = {
   "grayscale-image": "a grayscale image",
+  "rgb-image": "an RGB image",
   fields: "the declared fields",
   logits: "token scores",
   words: "ABI words",

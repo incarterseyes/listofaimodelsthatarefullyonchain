@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decodePreview } from "@/lib/preview";
+import { decodePreview, imageRgba } from "@/lib/preview";
 import type { OutputPreview } from "@/lib/types";
 
 function word(value: bigint): string {
@@ -25,6 +25,32 @@ test("grayscale images decode raw and ABI-framed payloads", () => {
   );
 
   assert.equal(decodePreview(spec, `0x${pixels}00`), null);
+});
+
+test("RGB previews preserve channel order and add opaque alpha for the canvas", () => {
+  const spec = { kind: "rgb-image", width: 2, height: 1 } as const;
+  const pixels = Uint8Array.of(255, 0, 32, 0, 128, 255);
+  for (const hex of ["0xff00200080ff", abiBytes(pixels)]) {
+    const decoded = decodePreview(spec, hex);
+    assert.ok(decoded?.kind === "image");
+    assert.equal(decoded.heading, "2×1 RGB");
+    assert.deepEqual(decoded.pixels, pixels);
+    assert.deepEqual([...imageRgba(decoded)], [255, 0, 32, 255, 0, 128, 255, 255]);
+  }
+  const gray = decodePreview({ ...spec, kind: "grayscale-image" }, "0x0080");
+  assert.ok(gray?.kind === "image");
+  assert.deepEqual([...imageRgba(gray)], [0, 0, 0, 255, 128, 128, 128, 255]);
+});
+
+test("RGB previews reject wrong pixel counts, invalid offsets and dirty padding", () => {
+  const spec = { kind: "rgb-image", width: 32, height: 32 } as const;
+  const framed = abiBytes(new Uint8Array(3072));
+  assert.equal(decodePreview(spec, framed)?.kind, "image");
+  assert.equal(decodePreview(spec, framed.slice(0, -2)), null);
+  assert.equal(decodePreview(spec, abiBytes(new Uint8Array(1024))), null);
+  assert.equal(decodePreview(spec, `0x${word(64n)}${framed.slice(66)}`), null);
+  const dirty = abiBytes(Uint8Array.of(1, 2, 3)).slice(0, -2) + "01";
+  assert.equal(decodePreview({ ...spec, width: 1, height: 1 }, dirty), null);
 });
 
 test("grayscale images reject invalid ABI framing words", () => {

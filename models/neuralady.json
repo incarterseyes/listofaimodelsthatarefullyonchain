@@ -1,0 +1,53 @@
+{
+  "slug": "neuralady",
+  "title": "Neuralady",
+  "author": "Copylefted",
+  "releaseDate": "2026-12-13",
+  "address": "0xf67718461A6f5B301185c08A7F5058452559206a",
+  "facts": [
+    [
+      "TYPE",
+      "portrait generator with one dense layer and four convolutional layers (GAN)"
+    ],
+    [
+      "SIZE",
+      "26,868 signed 8-bit weights"
+    ],
+    [
+      "STORAGE",
+      "four data contracts hold 31,822 bytes of weights, biases and scaling data"
+    ],
+    [
+      "TRAINING",
+      "trained offchain on 10,000 Milady portraits, according to Copylefted"
+    ],
+    [
+      "OUTPUT",
+      "a 32×32 color portrait (3,072 RGB bytes)"
+    ]
+  ],
+  "description": "Neuralady draws a portrait from a seed when someone mints a token. The generator reads its weights from four contracts on Ethereum. It turns the seed into 16 numbers and uses them to sketch a face on a 4×4 grid. Three times, it doubles the grid and refines the details. A final set of filters adds color. The entire network runs inside Ethereum, so anyone can redraw the portrait from the same seed.",
+  "call": {
+    "calldata": "0x6450a32200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000040ff8da807c597fb380901416b35147315f35f7d7a27c830d256c338cb32badae3dc6b6aba34310c4a6621b82c4f50e7223ebd1e81106b251a379b6c327261f725",
+    "note": "Run the generator with the input from Neuralady #1 to redraw its portrait."
+  },
+  "links": [
+    {
+      "label": "SITE",
+      "url": "https://neuralady.copylefted.com/"
+    },
+    {
+      "label": "ABOUT",
+      "url": "https://neuralady.copylefted.com/about"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0xf67718461A6f5B301185c08A7F5058452559206a"
+    }
+  ],
+  "preview": {
+    "kind": "rgb-image",
+    "width": 32,
+    "height": 32
+  }
+}
