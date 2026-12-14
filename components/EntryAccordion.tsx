@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ModelEntry } from "@/lib/types";
+import { DanKuRunner } from "./DanKuRunner";
 import { SimpleTable } from "./SimpleTable";
 import { CallContractButton } from "./CallContractButton";
 
@@ -11,6 +12,8 @@ export function EntryAccordion({
   index: number;
 }) {
   const year = entry.releaseDate.slice(0, 4);
+  const { slug, address, call, preview } = entry;
+  const target = { slug, address, call, preview };
   const meta: [string, ReactNode][] = [
     ...entry.facts,
     [
@@ -58,14 +61,11 @@ export function EntryAccordion({
             ))}
           </div>
           <div className="model-run">
-            <CallContractButton
-              target={{
-                slug: entry.slug,
-                address: entry.address,
-                call: entry.call,
-                preview: entry.preview,
-              }}
-            />
+            {entry.danku ? (
+              <DanKuRunner target={target} contest={entry.danku} />
+            ) : (
+              <CallContractButton target={target} />
+            )}
           </div>
         </div>
       </div>

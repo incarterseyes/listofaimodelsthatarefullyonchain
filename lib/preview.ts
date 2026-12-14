@@ -129,6 +129,21 @@ export function decodePreview(
       };
     }
 
+    case "int-array": {
+      const count = preview.labels.length;
+      if (bytes.length !== 64 + 32 * count || wordAt(bytes, 0) !== 32n || wordAt(bytes, 32) !== BigInt(count)) {
+        return null;
+      }
+      return {
+        kind: "rows",
+        heading: "MODEL OUTPUT",
+        header: ["OUTPUT", "VALUE"],
+        rows: preview.labels.map((label, i) => [
+          label, BigInt.asIntN(256, wordAt(bytes, 64 + i * 32)).toString(),
+        ]),
+      };
+    }
+
     case "logits": {
       // ABI dynamic array of signed integers: offset word, length word,
       // then one 32-byte word per logit.

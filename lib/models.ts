@@ -3,6 +3,7 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import schema from "@/schema/model.schema.json";
 import type { ModelEntry } from "./types";
+import { validateContest } from "./danku";
 import { prepareCall, UINT256_MAX } from "./callInput";
 import { decodeReplay, isChatTarget, prepareChatPrompt, prepareTokenRead } from "./chatInput";
 
@@ -98,6 +99,8 @@ function semanticProblems(entry: ModelEntry, today: string): string[] {
       problems.push(`missing required fact label "${required}"`);
     }
   }
+
+  if (entry.danku) problems.push(...validateContest(entry, entry.danku));
 
   const preview = entry.preview;
   const input = entry.call.input;

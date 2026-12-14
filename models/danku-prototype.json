@@ -1,0 +1,109 @@
+{
+  "slug": "danku-prototype",
+  "title": "DanKu Prototype",
+  "author": "Algorithmia",
+  "releaseDate": "2018-02-15",
+  "address": "0x7A16F8Ec5290A36892011181B1217780cC56d1c7",
+  "facts": [
+    [
+      "TYPE",
+      "single-layer neural networks with 2 inputs and 2 outputs (ReLU)"
+    ],
+    [
+      "SIZE",
+      "4 submissions, each with 4 weights and 2 stored biases"
+    ],
+    [
+      "STORAGE",
+      "each submission keeps its weights and biases in contract storage"
+    ],
+    [
+      "OUTPUT",
+      "two scores, one for each class"
+    ]
+  ],
+  "description": "Algorithmia tested whether an Ethereum contract could judge a machine learning competition. Four networks tried to sort points into two groups. The contract stored their weights and tested each network on ten points. Submissions #0 and #3 both scored 85%. The contract kept #0 as the winner because it reached that score first. Choose a submission to run the original network again on Ethereum.",
+  "call": {
+    "calldata": "0x5e81532000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002a00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffb0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000922fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff834fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff9a100000000000000000000000000000000000000000000000000000000000005ec000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002dcfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd11",
+    "note": "Run the selected network on the original test point (−5, 1). Its correct label is class 1."
+  },
+  "links": [
+    {
+      "label": "SITE",
+      "url": "https://github.com/algorithmiaio/danku"
+    },
+    {
+      "label": "ABOUT",
+      "url": "https://github.com/algorithmiaio/danku/blob/e3de86e50a398f59a6d5c3508ce3435a4fc5d19c/contracts/Danku.sol"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://evm.now/address/0x7A16F8Ec5290A36892011181B1217780cC56d1c7"
+    }
+  ],
+  "preview": {
+    "kind": "int-array",
+    "labels": [
+      "CLASS 0",
+      "CLASS 1"
+    ]
+  },
+  "danku": {
+    "point": [-5, 1],
+    "winner": 0,
+    "submissions": [
+      {
+        "id": 0,
+        "transaction": "0xa2861bc56adb0bee9a857e2988703c3f80112171dd72694a5f59a404c174c4b1",
+        "submitted": "2018-02-15",
+        "submitter": "0x5CaD76ae75137B53dF8A104a71639a405B640aE0",
+        "evaluation": {
+          "transaction": "0x1fb5f72a422c1bcfac9fa5ea242c415ce9c18a0775c05606f352c32fedcbd7ee",
+          "scoreBps": 8500
+        },
+        "layers": [2, 2],
+        "weights": [2338, -1996, -1631, 1516],
+        "biases": [732, -751]
+      },
+      {
+        "id": 1,
+        "transaction": "0x5483c4912dc6a92251cbc9f2eab418be16ef122fdce3f21b3ddbd6a1a39a9cdc",
+        "submitted": "2018-02-15",
+        "submitter": "0x5CaD76ae75137B53dF8A104a71639a405B640aE0",
+        "evaluation": {
+          "transaction": "0xb50daf3f96387038bde4407e9ae8978f1748ee836f78e52a77cc234b4bb059b8",
+          "scoreBps": 7500
+        },
+        "layers": [2, 2],
+        "weights": [3000, -2000, -1500, 1500],
+        "biases": [750, -750]
+      },
+      {
+        "id": 2,
+        "transaction": "0x0244b7e09d4b93ebf009df01d82c76529f9097242b05fe4aff216e64b81dd181",
+        "submitted": "2018-02-15",
+        "submitter": "0x5CaD76ae75137B53dF8A104a71639a405B640aE0",
+        "evaluation": {
+          "transaction": "0xd8bb1a12bdd6e21d99201f5f5e8cbe0cc0121966306af94871d145c5d8f9b6fe",
+          "scoreBps": 5000
+        },
+        "layers": [2, 2],
+        "weights": [4564, -57, 9500, 5531],
+        "biases": [1000, -350]
+      },
+      {
+        "id": 3,
+        "transaction": "0xa787711230a3f00fb0917408c281339ab4ec11de6581b0d5e7fac90308be0391",
+        "submitted": "2018-02-15",
+        "submitter": "0x5CaD76ae75137B53dF8A104a71639a405B640aE0",
+        "evaluation": {
+          "transaction": "0x7c32371aad27822f16d6b7fece45a5ce0301de5f72255be362b6b89e112356ba",
+          "scoreBps": 8500
+        },
+        "layers": [2, 2],
+        "weights": [2338, -1996, -1631, 1516],
+        "biases": [732, -752]
+      }
+    ]
+  }
+}
