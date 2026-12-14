@@ -117,12 +117,12 @@
           "required": ["kind", "width", "height"],
           "additionalProperties": false,
           "properties": {
-            "kind": { "const": "grayscale-image" },
+            "kind": { "enum": ["grayscale-image", "rgb-image"] },
             "width": { "type": "integer", "minimum": 1, "maximum": 256 },
             "height": { "type": "integer", "minimum": 1, "maximum": 256 },
             "note": { "$ref": "#/$defs/previewNote" }
           },
-          "description": "One byte for each pixel, row by row. The bytes are raw or in ABI dynamic-bytes framing."
+          "description": "Pixels in row order, with one byte per grayscale pixel or three bytes per RGB pixel (red, green, blue). The bytes are raw or in ABI dynamic-bytes framing."
         },
         {
           "type": "object",

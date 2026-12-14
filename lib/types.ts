@@ -2,7 +2,7 @@ export type PreviewFieldType = "bool" | "uint8" | "uint256" | "int256";
 
 // The same format decodes examples and custom inputs.
 export type OutputPreview =
-  | { kind: "grayscale-image"; width: number; height: number; note?: string }
+  | { kind: "grayscale-image" | "rgb-image"; width: number; height: number; note?: string }
   | {
       kind: "fields";
       fields: { label: string; type: PreviewFieldType }[];

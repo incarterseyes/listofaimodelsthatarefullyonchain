@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DecodedPreview } from "@/lib/preview";
+import { imageRgba, type DecodedPreview } from "@/lib/preview";
 import type { OutputPreview as OutputPreviewSpec } from "@/lib/types";
 import type { CallResult } from "@/lib/ethCall";
 import { runError } from "@/lib/runMessages";
@@ -20,14 +20,7 @@ function ImagePreview({
   useEffect(() => {
     const context = canvasRef.current?.getContext("2d");
     if (!context) return;
-    const image = context.createImageData(decoded.width, decoded.height);
-    for (let i = 0; i < decoded.pixels.length; i += 1) {
-      const gray = decoded.pixels[i];
-      image.data[i * 4] = gray;
-      image.data[i * 4 + 1] = gray;
-      image.data[i * 4 + 2] = gray;
-      image.data[i * 4 + 3] = 255;
-    }
+    const image = new ImageData(imageRgba(decoded), decoded.width, decoded.height);
     context.putImageData(image, 0, 0);
   }, [decoded]);
 
@@ -38,7 +31,7 @@ function ImagePreview({
       width={decoded.width}
       height={decoded.height}
       role="img"
-      aria-label={`Decoded ${decoded.width} by ${decoded.height} grayscale image returned by the contract`}
+      aria-label={`Decoded ${decoded.width} by ${decoded.height} ${decoded.channels === 3 ? "RGB" : "grayscale"} image returned by the contract`}
     />
   );
 }

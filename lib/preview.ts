@@ -12,6 +12,7 @@ export type DecodedPreview =
       heading: string;
       width: number;
       height: number;
+      channels: 1 | 3;
       pixels: Uint8Array;
     }
   | {
@@ -56,6 +57,17 @@ export type DecodedPreview =
       seed: `0x${string}`;
     };
 
+export function imageRgba({ pixels, channels }: Extract<DecodedPreview, { kind: "image" }>) {
+  const rgba = new Uint8ClampedArray((pixels.length / channels) * 4);
+  for (let src = 0, dst = 0; src < pixels.length; src += channels, dst += 4) {
+    rgba[dst] = pixels[src];
+    rgba[dst + 1] = channels === 3 ? pixels[src + 1] : pixels[src];
+    rgba[dst + 2] = channels === 3 ? pixels[src + 2] : pixels[src];
+    rgba[dst + 3] = 255;
+  }
+  return rgba;
+}
+
 function wordHex(bytes: Uint8Array, index: number): string {
   return `0x${bytesToHex(bytes.subarray(index * 32, index * 32 + 32))}`;
 }
@@ -75,25 +87,27 @@ export function decodePreview(
   if (!bytes) return null;
 
   switch (preview.kind) {
-    case "grayscale-image": {
-      const size = preview.width * preview.height;
-      // Accept a raw pixel buffer, or one in ABI dynamic-bytes framing: a
-      // 32-byte offset (32) and a 32-byte length (size) before the payload.
-      const pixels =
-        bytes.length === size
-          ? bytes
-          : bytes.length === size + 64 &&
-              wordAt(bytes, 0) === 32n &&
-              wordAt(bytes, 32) === BigInt(size)
-            ? bytes.slice(64)
-            : null;
-      if (!pixels) return null;
+    case "grayscale-image":
+    case "rgb-image": {
+      const channels = preview.kind === "rgb-image" ? 3 : 1;
+      const size = preview.width * preview.height * channels;
+      // Accept raw pixels or a dynamic bytes return. Older examples omit ABI padding.
+      if (bytes.length !== size) {
+        const end = 64 + size;
+        if (
+          (bytes.length !== end && bytes.length !== 64 + Math.ceil(size / 32) * 32) ||
+          wordAt(bytes, 0) !== 32n ||
+          wordAt(bytes, 32) !== BigInt(size) ||
+          bytes.subarray(end).some((byte) => byte !== 0)
+        ) return null;
+      }
       return {
         kind: "image",
-        heading: `${preview.width}×${preview.height} GRAYSCALE`,
+        heading: `${preview.width}×${preview.height} ${channels === 3 ? "RGB" : "GRAYSCALE"}`,
         width: preview.width,
         height: preview.height,
-        pixels,
+        channels,
+        pixels: bytes.length === size ? bytes : bytes.subarray(64, 64 + size),
       };
     }
 

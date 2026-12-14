@@ -35,6 +35,7 @@ Arweave, or a server doesn’t qualify.
 | [LEARNED FLIGHT](https://listofaimodelsthatarefullyonchain.com/#learned-flight) | Gareth Oyston | [2026-12-08](https://evm.now/tx/0x080a03b9d5c1a2fc6f4ce18d93a66b070b90293ba25a5ff2a8e100fafe245eea) |
 | [BYZANTINE](https://listofaimodelsthatarefullyonchain.com/#byzantine) | Gareth Oyston | [2026-12-09](https://evm.now/tx/0x4461182b79847833e085b48444c2c60a4585c03cfa924738a6e53c8b3ba7b204) |
 | [CHATEVM](https://listofaimodelsthatarefullyonchain.com/#chatevm) | ryley-o.eth | [2026-12-10](https://evm.now/tx/0xffad1003c182b5797e446ee79fb0e51d3426684af3edb6027e6f929ced81f080) |
+| [Neuralady](https://listofaimodelsthatarefullyonchain.com/#neuralady) | Copylefted | [2026-12-13](https://evm.now/tx/0xc240d21a7c9ca8f1215ba48881867855a33a9a55f7776e19ae81b1b479409e30) |
 
 ## Contributing
 
