@@ -28,8 +28,8 @@
   ],
   "description": "Neuralady draws a portrait from a seed when someone mints a token. The generator reads its weights from four contracts on Ethereum. It turns the seed into 16 numbers and uses them to sketch a face on a 4×4 grid. Three times, it doubles the grid and refines the details. A final set of filters adds color. The entire network runs inside Ethereum, so anyone can redraw the portrait from the same seed.",
   "call": {
-    "calldata": "0x6450a32200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000040ff8da807c597fb380901416b35147315f35f7d7a27c830d256c338cb32badae3dc6b6aba34310c4a6621b82c4f50e7223ebd1e81106b251a379b6c327261f725",
-    "note": "Run the generator with the input from Neuralady #1 to redraw its portrait."
+    "calldata": "0x6450a32200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000040d0026dfd70961cd9f722b850a5e9c594e30508a7c44d03f6308cd3e65b799e8d04b0eb4d277a3aef033bd1c707d9da5dfd8413b047b51b6c978db2d3201b02cd",
+    "note": "Run the generator with the input from Neuralady #459 to redraw its portrait."
   },
   "links": [
     {
