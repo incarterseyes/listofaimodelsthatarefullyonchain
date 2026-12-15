@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { CallResult } from "@/lib/ethCall";
 import { actionLabel, runError } from "@/lib/runMessages";
+import { chainOf } from "@/lib/chains";
 import { prepareCall } from "@/lib/callInput";
 import { inspectChatEvmPrompt } from "@/lib/chatevmTokenizer";
 import {
@@ -302,7 +303,7 @@ export function CallContractButton({ target }: { target: CallTarget }) {
         {state.phase === "running" && <p className="call-status call-status-pending">{state.status}</p>}
         {result && (result.status === "returned"
           ? <span className="sr-only">Result ready.</span>
-          : <p className="call-status call-status-failed">{runError(result)}</p>)}
+          : <p className="call-status call-status-failed">{runError(result, chainOf(target).name)}</p>)}
         {state.phase === "done" && state.match && (
           <p className={state.match.ok ? "call-status call-status-passed" : "call-status call-status-failed"}>
             {state.match.text}

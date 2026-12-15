@@ -1,20 +1,10 @@
 import type { PreparedCallTarget, ReturnFormat } from "./types";
 import { decodePreview, type DecodedPreview } from "./preview";
+import { CHAINS, chainOf, type Chain } from "./chains";
 
-// Ethereum mainnet endpoints. The quorum below requires at least two to agree.
-// Some entries decode an image inside the EVM and need more than 50M gas.
-// Some public endpoints allow only 50M gas for one eth_call. One host can also
-// send one request to a capped backend and the next to an uncapped backend.
-// The list is long enough that two endpoints still finish those calls.
-export const RPC_URLS = [
-  "https://ethereum-rpc.publicnode.com",
-  "https://rpc.mevblocker.io",
-  "https://mainnet.gateway.tenderly.co",
-  "https://eth.drpc.org",
-  "https://1rpc.io/eth",
-] as const;
-const CHAIN_ID = 1;
-const MAX_BLOCK_LAG = 16n;
+// Ethereum mainnet endpoints. lib/chains.ts lists the endpoints of every
+// chain. The quorum below requires at least two of them to agree.
+export const RPC_URLS = CHAINS.ethereum.rpcUrls;
 
 const RPC_TIMEOUT_MS = 15_000;
 const RPC_RETRY_DELAY_MS = 1_000;
@@ -192,15 +182,15 @@ export type CallResult =
   | { status: "disagreement"; observations: string[] }
   | { status: "unreachable"; message: string };
 
-async function probeEndpoint(url: string): Promise<bigint> {
+async function probeEndpoint(url: string, chain: Chain): Promise<bigint> {
   const [rawChainId, rawBlockNumber] = await Promise.all([
     rpcRequest(url, "eth_chainId", []),
     rpcRequest(url, "eth_blockNumber", []),
   ]);
   const reportedChainId = parseQuantity(rawChainId, "eth_chainId");
-  if (reportedChainId !== BigInt(CHAIN_ID)) {
+  if (reportedChainId !== BigInt(chain.chainId)) {
     throw new EndpointError(
-      `the server reported chain ${reportedChainId}, but the live check needs chain ${CHAIN_ID}`,
+      `the server reported chain ${reportedChainId}, but the live check needs chain ${chain.chainId}`,
     );
   }
 
@@ -351,12 +341,13 @@ function summarizeCheck(check: EndpointCheck, blockTag: Hex): string {
 }
 
 export async function performCall(entry: PreparedCallTarget): Promise<CallResult> {
+  const chain = chainOf(entry);
   const probes = await Promise.all(
-    RPC_URLS.map(async (url) => {
+    chain.rpcUrls.map(async (url) => {
       try {
         return {
           url,
-          head: await probeEndpoint(url),
+          head: await probeEndpoint(url, chain),
         } as const;
       } catch (error) {
         return { url, error: errorMessage(error) } as const;
@@ -383,7 +374,7 @@ export async function performCall(entry: PreparedCallTarget): Promise<CallResult
     if (probe.head > maxHead) maxHead = probe.head;
   }
   const freshProbes = availableProbes.filter(
-    (probe) => maxHead - probe.head <= MAX_BLOCK_LAG,
+    (probe) => maxHead - probe.head <= chain.maxBlockLag,
   );
   let commonBlock: bigint;
   if (freshProbes.length >= 2) {
@@ -492,12 +483,12 @@ export interface CallDescription {
 }
 
 // Detailed diagnostics for maintainers running npm run verify.
-export function describeResult(result: CallResult): CallDescription {
+export function describeResult(result: CallResult, chainName = "Ethereum"): CallDescription {
   switch (result.status) {
     case "returned":
       return {
         ok: true,
-        message: `passed: ${result.providers} public Ethereum servers returned the same contract code and the same ${result.byteLength}-byte result at block ${BigInt(result.blockNumber)}.`,
+        message: `passed: ${result.providers} public ${chainName} servers returned the same contract code and the same ${result.byteLength}-byte result at block ${BigInt(result.blockNumber)}.`,
         ...(result.refusals
           ? { details: [REFUSAL_HEADING, ...result.refusals] }
           : {}),
@@ -510,7 +501,7 @@ export function describeResult(result: CallResult): CallDescription {
         message: "failed: the returned bytes do not match the output format that this entry expects.",
         details: [
           `Expected output format: ${SHAPE_NAMES[result.expectedShape]}.`,
-          `${result.providers} public Ethereum servers returned the same ${byteCount(result.byteLength)} at block ${BigInt(result.blockNumber)}.`,
+          `${result.providers} public ${chainName} servers returned the same ${byteCount(result.byteLength)} at block ${BigInt(result.blockNumber)}.`,
           ...(result.refusals ? [REFUSAL_HEADING, ...result.refusals] : []),
         ],
       };
@@ -527,14 +518,14 @@ export function describeResult(result: CallResult): CallDescription {
     case "disagreement":
       return {
         ok: false,
-        message: "failed: the public Ethereum servers returned different results.",
+        message: `failed: the public ${chainName} servers returned different results.`,
         details: result.observations,
       };
     case "unconfirmed":
       return {
         ok: false,
         message:
-          "not confirmed: only one public Ethereum server completed the call. A live check needs two servers that agree.",
+          `not confirmed: only one public ${chainName} server completed the call. A live check needs two servers that agree.`,
         details: result.observations,
       };
     case "unreachable":

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { loadModels } from "@/lib/models";
+import { loadModels, networkLabel } from "@/lib/models";
 import { Card } from "@/components/Card";
 import { SimpleTable } from "@/components/SimpleTable";
 import { EntryAccordion } from "@/components/EntryAccordion";
@@ -12,15 +12,15 @@ const REPO =
 const TERMS: [string, string][] = [
   [
     "CALL",
-    "A read-only request that asks a contract to run a function and return an answer. Nothing on Ethereum is changed or spent.",
+    "A read-only request that asks a contract to run a function and return an answer. Nothing onchain is changed or spent.",
   ],
   [
     "BLOCK",
-    "A group of transactions recorded together on Ethereum. A block number lets you look up the state of a contract at that point in time.",
+    "A group of transactions recorded together onchain. A block number lets you look up the state of a contract at that point in time.",
   ],
   [
     "CONTRACT STORAGE",
-    "A contract's own permanent notebook on Ethereum, where it saves values that any program or reader can inspect.",
+    "A contract's own permanent notebook onchain, where it saves values that any program or reader can inspect.",
   ],
   [
     "DATA CONTRACT",
@@ -28,15 +28,15 @@ const TERMS: [string, string][] = [
   ],
   [
     "BYTECODE",
-    "A contract's program translated into the compact machine instructions that Ethereum actually runs.",
+    "A contract's program translated into the compact machine instructions that the Ethereum Virtual Machine (EVM) actually runs. BNB Smart Chain runs the same EVM.",
   ],
   [
     "DERIVED AT READ TIME",
-    "The program calculates weights when it runs. It can use a stored seed or a snapshot of activity on Ethereum. The same data always produces the same weights.",
+    "The program calculates weights when it runs. It can use a stored seed or a snapshot of onchain activity. The same data always produces the same weights.",
   ],
   [
     "NFT",
-    "A unique digital token tracked by an Ethereum contract under its own token ID. Minting creates a token; burning permanently destroys it.",
+    "A unique digital token tracked by a contract under its own token ID. Minting creates a token; burning permanently destroys it.",
   ],
   [
     "SEED",
@@ -61,13 +61,15 @@ export default function Page() {
         <section className="hero" aria-label="Registry overview">
           <p className="hero-lead">
             Every neural network on this list runs using only code and data
-            from Ethereum. Open an entry to try a model, see what it makes, or
-            explore the code behind it. No wallet needed.
+            from one blockchain: Ethereum or BNB Smart Chain. Open an entry to
+            try a model, see what it makes, or explore the code behind it. No
+            wallet needed.
           </p>
           <Card title="METHOD" id="method">
             <p className="text">
-              Ethereum mainnet must store the complete program. It can run
-              directly on Ethereum or in your browser. Some networks read
+              Ethereum mainnet or BNB Smart Chain mainnet must store the
+              complete program. It can run directly on that chain or in your
+              browser. Some networks read
               stored weights. Others calculate them from onchain data, such
               as a stored seed. The same data must always produce the same
               weights. Training is optional.
@@ -92,7 +94,7 @@ export default function Page() {
               <span className="sep" aria-hidden="true">
                 ·
               </span>
-              <span>ETHEREUM MAINNET</span>
+              <span>{networkLabel(models)}</span>
             </p>
             <a className="telemetry-jump" href="#terms">
               ↓ GLOSSARY
@@ -115,8 +117,8 @@ export default function Page() {
             <EntryAccordion key={model.slug} entry={model} index={index + 1} />
           ))}
           <p className="catalog-footnote">
-            Your browser sends inputs to public Ethereum servers. Please leave
-            personal information out of your prompts.
+            Your browser sends inputs to public Ethereum and BNB Smart Chain
+            servers. Please leave personal information out of your prompts.
           </p>
         </section>
 

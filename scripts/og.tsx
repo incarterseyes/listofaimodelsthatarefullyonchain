@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { ImageResponse } from "next/og";
-import { loadModels } from "@/lib/models";
+import { loadModels, networkLabel } from "@/lib/models";
 import { version } from "@/package.json";
 
 // Use the same font files on every machine so contributors can compare PNGs.
@@ -10,7 +10,8 @@ function font(weight: 400 | 600) {
 }
 
 export async function renderSocialImage() {
-  const count = loadModels().length;
+  const models = loadModels();
+  const count = models.length;
   const border = "2px solid #383838";
   const image = new ImageResponse(
     <div style={{
@@ -41,7 +42,7 @@ export async function renderSocialImage() {
         </div>
         <div style={{ display: "flex", borderTop: border, paddingTop: 24, fontSize: 20, letterSpacing: 1 }}>
           <span style={{ color: "#00ff87" }}>{`${count} MODELS`}</span>
-          <span style={{ marginLeft: 16, color: "#a8a8a8" }}>· ETHEREUM MAINNET</span>
+          <span style={{ marginLeft: 16, color: "#a8a8a8" }}>{`· ${networkLabel(models)}`}</span>
         </div>
       </div>
     </div>,

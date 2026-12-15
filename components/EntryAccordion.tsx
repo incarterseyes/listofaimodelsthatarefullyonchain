@@ -3,6 +3,7 @@ import type { ModelEntry } from "@/lib/types";
 import { DanKuRunner } from "./DanKuRunner";
 import { SimpleTable } from "./SimpleTable";
 import { CallContractButton } from "./CallContractButton";
+import { chainOf } from "@/lib/chains";
 
 export function EntryAccordion({
   entry,
@@ -12,10 +13,11 @@ export function EntryAccordion({
   index: number;
 }) {
   const year = entry.releaseDate.slice(0, 4);
-  const { slug, address, call, preview } = entry;
-  const target = { slug, address, call, preview };
+  const { slug, chain, address, call, preview } = entry;
+  const target = { slug, chain, address, call, preview };
   const meta: [string, ReactNode][] = [
     ...entry.facts,
+    ["CHAIN", chainOf(entry).name],
     [
       "ADDRESS",
       <span key="address" className="mono-break">

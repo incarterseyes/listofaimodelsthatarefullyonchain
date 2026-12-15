@@ -3,6 +3,7 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import schema from "@/schema/model.schema.json";
 import type { ModelEntry } from "./types";
+import { addressUrl, CHAINS, chainOf, type Chain } from "./chains";
 import { validateContest } from "./danku";
 import { prepareCall, UINT256_MAX } from "./callInput";
 import { decodeReplay, isChatTarget, prepareChatPrompt, prepareTokenRead } from "./chatInput";
@@ -44,10 +45,12 @@ const FACT_LABELS = new Set<string>([
 
 // The fixed links vocabulary. As with facts, every entry offers the same
 // links in the same order. CONTRACT is required and always points at the
-// entry's address on evm.now, so every entry opens in the same explorer.
+// entry's address in its chain's explorer (lib/chains.ts): evm.now for
+// Ethereum, BscScan for BNB Smart Chain. Entries on one chain open in the
+// same explorer.
 export const LINK_ORDER = ["SITE", "ABOUT", "CONTRACT"] as const;
-export function contractLinkUrl(address: string): string {
-  return `https://evm.now/address/${address}`;
+export function contractLinkUrl(address: string, chain: Chain = CHAINS.ethereum): string {
+  return addressUrl(chain, address);
 }
 
 function semanticProblems(entry: ModelEntry, today: string): string[] {
@@ -163,10 +166,10 @@ function semanticProblems(entry: ModelEntry, today: string): string[] {
 
     if (
       label === "CONTRACT" &&
-      link.url !== contractLinkUrl(entry.address)
+      link.url !== contractLinkUrl(entry.address, chainOf(entry))
     ) {
       problems.push(
-        `CONTRACT link must be "${contractLinkUrl(entry.address)}" (got "${link.url}")`,
+        `CONTRACT link must be "${contractLinkUrl(entry.address, chainOf(entry))}" (got "${link.url}")`,
       );
     }
 
@@ -248,4 +251,12 @@ export function loadModels(root = process.cwd()): ModelEntry[] {
   return entries.sort(
     (a, b) => a.releaseDate.localeCompare(b.releaseDate) || a.slug.localeCompare(b.slug),
   );
+}
+
+// The chains in the registry, in catalog order of first appearance, for the
+// page header and the social image: "ETHEREUM MAINNET" while every entry is on
+// Ethereum, then "ETHEREUM · BNB SMART CHAIN".
+export function networkLabel(entries: Pick<ModelEntry, "chain">[]): string {
+  const names = [...new Set(entries.map((entry) => chainOf(entry).name.toUpperCase()))];
+  return names.length === 1 ? `${names[0]} MAINNET` : names.join(" · ");
 }

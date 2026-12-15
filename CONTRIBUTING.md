@@ -5,9 +5,11 @@ README update, and the [three release files](#version-and-social-image).
 
 ## Does it qualify?
 
-Ethereum mainnet must contain the complete program that runs the neural
-network or renders its output. It can run in the EVM or in a browser using
-only code and data from Ethereum.
+Ethereum mainnet or BNB Smart Chain mainnet must contain the complete
+program that runs the neural network or renders its output. It can run in
+the EVM or in a browser using only code and data from that chain. Set
+`chain` to `bnb-smart-chain` for a BNB Smart Chain model; omit it for
+Ethereum.
 
 Training is optional. The program can read stored weights or derive them
 from onchain data. The same data must always produce the same weights.
@@ -31,7 +33,7 @@ the `slug`. The [schema](schema/model.schema.json) lists all field formats.
 | `address` | Verify the mainnet contract address. Prefer EIP-55 capitalization. |
 | `facts` | In order, use `TYPE`, `SIZE` (include a number), `STORAGE`, optional `TRAINING`, then `OUTPUT`. |
 | `STORAGE` fact | Include one of `contract storage`, `data contracts`, `bytecode`, or `derived at read time`. |
-| `links` | Optional `SITE` and `ABOUT`, then required `CONTRACT`. Use `https://evm.now/address/<address>` with the same capitalization as `address`. |
+| `links` | Optional `SITE` and `ABOUT`, then required `CONTRACT`. Use `https://evm.now/address/<address>` on Ethereum or `https://bscscan.com/address/<address>` on BNB Smart Chain, with the same capitalization as `address`. |
 | `call` | Encode a reproducible example in `calldata`. Explain what it returns in `note`. |
 
 ### Optional inputs and previews
@@ -57,7 +59,8 @@ Set `releaseDate` to the full mainnet release date (`YYYY-MM-DD`).
 If you can’t verify the day, ask for evidence before submitting.
 
 - **Dedicated contract** — use the creation transaction’s UTC date.
-  Link to `https://evm.now/tx/{transactionHash}` with the full `0x` hash.
+  Link to `https://evm.now/tx/{transactionHash}` with the full `0x` hash,
+  or to `https://bscscan.com/tx/{transactionHash}` on BNB Smart Chain.
 - **Shared contract** — use the project’s mainnet launch date. For example,
   [ARAGNATION](models/aragnation.json) launched on
   [February 6, 2023](https://www.artblocks.io/collection/aragnation-by-devi-parikh-and-abhishek-das)
@@ -90,8 +93,8 @@ Use `npm run og` to refresh just the image without changing the version.
 ## Check and submit
 
 - `npm run check` validates the entry format, catalog order, and release files.
-- `npm run verify` checks that at least two Ethereum servers agree on the
-  contract code and call result at the same block.
+- `npm run verify` checks that at least two public servers of the entry's
+  chain agree on the contract code and call result at the same block.
 
 These checks cannot establish that the code implements a neural network.
 Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md) to show reviewers

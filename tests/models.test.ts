@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { loadModels, parseModelEntry } from "@/lib/models";
+import { loadModels, networkLabel, parseModelEntry } from "@/lib/models";
+import { chainOf } from "@/lib/chains";
 
 const valid = loadModels()[0];
 
@@ -43,13 +44,17 @@ test("README.md links each model's release date to supporting evidence", () => {
   const rows = readModelTable();
   const models = loadModels();
   assert.equal(rows.length, models.length);
-  for (const [index, { slug, releaseDate }] of models.entries()) {
+  for (const [index, entry] of models.entries()) {
+    const { slug, releaseDate } = entry;
     const link = rows[index][2]?.match(/^\[([^\]]+)\]\((https:\/\/[^\s]+)\)$/);
     assert.ok(link, `Missing date evidence for ${slug}`);
     assert.equal(link[1], releaseDate, `Incorrect release date for ${slug}`);
     const source = new URL(link[2]);
-    if (source.pathname.startsWith("/tx/") || source.hostname === "evm.now") {
-      assert.match(link[2], /^https:\/\/evm\.now\/tx\/0x[0-9a-fA-F]{64}$/, `Invalid transaction link for ${slug}`);
+    const explorer = new URL(chainOf(entry).explorer);
+    if (source.pathname.startsWith("/tx/") || source.hostname === explorer.hostname) {
+      assert.equal(source.origin, explorer.origin, `Use ${explorer.host} for ${slug}'s transaction link`);
+      assert.match(source.pathname, /^\/tx\/0x[0-9a-fA-F]{64}$/, `Invalid transaction link for ${slug}`);
+      assert.equal(link[2], `${explorer.origin}${source.pathname}`, `Invalid transaction link for ${slug}`);
     }
   }
 });
@@ -228,4 +233,27 @@ test("links must follow the fixed order", () => {
     () => parseModelEntry(entry, `${entry.slug}.json`),
     /links must follow the order SITE, ABOUT, CONTRACT/,
   );
+});
+
+test("a BNB Smart Chain entry links its CONTRACT to BscScan", () => {
+  const entry = copyValid();
+  entry.chain = "bnb-smart-chain";
+  assert.throws(
+    () => parseModelEntry(entry, `${entry.slug}.json`),
+    /CONTRACT link must be "https:\/\/bscscan\.com\/address\//,
+  );
+  entry.links = entry.links.map((link) =>
+    link.label === "CONTRACT" ? { ...link, url: `https://bscscan.com/address/${entry.address}` } : link,
+  );
+  assert.equal(parseModelEntry(entry, `${entry.slug}.json`).chain, "bnb-smart-chain");
+});
+
+test("an unknown chain is rejected", () => {
+  const entry = { ...copyValid(), chain: "solana" };
+  assert.throws(() => parseModelEntry(entry, `${entry.slug}.json`), /failed schema validation/);
+});
+
+test("the network label names every chain in the registry", () => {
+  assert.equal(networkLabel([{}, { chain: "ethereum" }]), "ETHEREUM MAINNET");
+  assert.equal(networkLabel([{}, { chain: "bnb-smart-chain" }]), "ETHEREUM · BNB SMART CHAIN");
 });

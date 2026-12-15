@@ -1,3 +1,4 @@
+import type { ChainKey } from "./chains";
 import type { DanKuContest } from "./danku";
 
 export type PreviewFieldType = "bool" | "uint8" | "uint256" | "int256";
@@ -51,6 +52,8 @@ export interface ModelEntry {
   title: string;
   author: string;
   releaseDate: string;
+  // The mainnet that stores and runs the model. Omitted means Ethereum.
+  chain?: ChainKey;
   address: `0x${string}`;
   facts: [string, string][];
   description: string;
@@ -66,7 +69,7 @@ export interface ModelEntry {
 
 export type CallTarget = Pick<
   ModelEntry,
-  "slug" | "address" | "call" | "preview"
+  "slug" | "chain" | "address" | "call" | "preview"
 >;
 
 export type PreparedCallTarget = Omit<CallTarget, "preview"> & {

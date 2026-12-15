@@ -67,6 +67,7 @@ export function prepareTokenRead(target: ChatTarget, raw: string): PreparedCallT
   const { token } = target.call.input;
   return {
     slug: target.slug,
+    chain: target.chain,
     address: token.address,
     call: {
       calldata: `${token.selector}${abiWord(parseTokenId(target, raw))}`.toLowerCase() as `0x${string}`,

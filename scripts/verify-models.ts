@@ -1,6 +1,7 @@
 import { describeResult, performCall, type CallResult } from "@/lib/ethCall";
 import { prepareSubmission } from "@/lib/danku";
 import { loadModels } from "@/lib/models";
+import { chainOf } from "@/lib/chains";
 import {
   isChatTarget,
   prepareTokenRead,
@@ -11,6 +12,7 @@ const INTER_ENTRY_DELAY_MS = 1_250;
 
 interface VerificationRecord {
   slug: string;
+  chainName: string;
   result: CallResult;
   mismatch?: string;
 }
@@ -25,8 +27,9 @@ async function main() {
     if (index > 0) {
       await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));
     }
+    const chainName = chainOf(entry).name;
     const primary = await performCall(entry);
-    results.push({ slug: entry.slug, result: primary });
+    results.push({ slug: entry.slug, chainName, result: primary });
 
     // Submission zero is the registered call, checked above.
     if (entry.danku) {
@@ -34,6 +37,7 @@ async function main() {
         await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));
         results.push({
           slug: `${entry.slug} #${id}`,
+          chainName,
           result: await performCall(prepareSubmission(entry, entry.danku, id)),
         });
       }
@@ -45,8 +49,10 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));
       results.push({
         slug: `${entry.slug} (play)`,
+        chainName,
         result: await performCall({
           slug: entry.slug,
+          chain: entry.chain,
           address: entry.address,
           call: {
             calldata: entry.preview.play.calldata,
@@ -77,6 +83,7 @@ async function main() {
       }
       results.push({
         slug: `${entry.slug} (token ${entry.call.input.example})`,
+        chainName,
         result: read,
         mismatch,
       });
@@ -84,8 +91,8 @@ async function main() {
   }
 
   let failures = 0;
-  for (const { slug, result, mismatch } of results) {
-    const described = describeResult(result);
+  for (const { slug, chainName, result, mismatch } of results) {
+    const described = describeResult(result, chainName);
     if (described.ok && !mismatch) {
       console.log(`✓ ${slug}: ${described.message}`);
       for (const detail of described.details ?? []) {

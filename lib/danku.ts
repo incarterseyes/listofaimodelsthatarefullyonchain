@@ -48,6 +48,7 @@ export function prepareSubmission(target: CallTarget, contest: DanKuContest, id:
   }
   return {
     slug: target.slug,
+    chain: target.chain,
     address: target.address,
     call: { calldata: forwardPass(contest.point, submission), note: target.call.note },
     preview,

@@ -24,7 +24,7 @@ Link to the verified source or onchain program. Name the relevant functions.
 - [ ] The file name matches `slug`
 - [ ] `releaseDate` records the verified mainnet release day (`YYYY-MM-DD`)
 - [ ] I added the linked model title, author, and matching release date to the main README in chronological order
-- [ ] The release date links to the creation transaction on evm.now or the shared contract project’s launch evidence
+- [ ] The release date links to the creation transaction on evm.now (BscScan for BNB Smart Chain) or the shared contract project’s launch evidence
 - [ ] `npm run verify` gets the same bytecode and the same call result from two RPC endpoints
-- [ ] The CONTRACT link points at the entry's address on evm.now
+- [ ] The CONTRACT link points at the entry's address on evm.now (BscScan for BNB Smart Chain)
 - [ ] The description explains how the model gets its weights and where it runs

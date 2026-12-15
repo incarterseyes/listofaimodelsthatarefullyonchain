@@ -1,15 +1,17 @@
 # ONCHAIN MODEL REGISTRY
 
-A public list of neural networks that run using only code and data from Ethereum mainnet.
+A public list of neural networks that run using only code and data from Ethereum mainnet
+or BNB Smart Chain mainnet.
 Visit [listofaimodelsthatarefullyonchain.com](https://listofaimodelsthatarefullyonchain.com)
 to try a model, read its code, or explore its output. No wallet required.
 
 ## What qualifies
 
-Ethereum mainnet must store the complete program that runs the network or
-renders its output. The program can read stored weights or calculate them
-from onchain data. The same data must always produce the same weights.
-Training is optional. Models can run inside Ethereum or in a browser.
+Ethereum mainnet or BNB Smart Chain mainnet must store the complete program
+that runs the network or renders its output. The program can read stored
+weights or calculate them from onchain data. The same data must always
+produce the same weights. Training is optional. Models can run inside the
+chain or in a browser.
 
 A stored result, a proof of offchain inference, or a link to files on IPFS,
 Arweave, or a server doesn’t qualify.

@@ -15,7 +15,8 @@ Follow [CONTRIBUTING.md](../../../CONTRIBUTING.md), including its
 
 Use `ETHERSCAN_API_KEY` from the local `.env` with
 [Etherscan V2 getsourcecode](https://docs.etherscan.io/api-reference/endpoint/getsourcecode)
-on Ethereum mainnet (`chainid=1`). Inspect the implementation behind any proxy.
+on the entry's chain (`chainid=1` for Ethereum, `chainid=56` for BNB Smart
+Chain). Inspect the implementation behind any proxy.
 Without a key, read the verified source on the explorer. Keep the key out of
 logs, PRs, and code from contributors.
 

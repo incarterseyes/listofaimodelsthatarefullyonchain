@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { describeResult, performCall, RPC_URLS } from "@/lib/ethCall";
+import { CHAINS } from "@/lib/chains";
 import type { CallTarget, PreparedCallTarget } from "@/lib/types";
 
 const target: CallTarget = {
@@ -76,6 +77,34 @@ test("configured endpoints must agree on a successful result", async (context) =
     blockNumber: BLOCK_NUMBER,
     providers: endpointUrls.length,
   });
+});
+
+test("a BNB Smart Chain entry asks only BNB Smart Chain endpoints for chain 56", async (context) => {
+  const requestedUrls = new Set<string>();
+  context.mock.method(globalThis, "fetch", async (
+    input: RequestInfo | URL,
+    init?: RequestInit,
+  ) => {
+    requestedUrls.add(String(input));
+    const method = requestMethod(init);
+    if (method === "eth_chainId") return rpcResponse({ jsonrpc: "2.0", id: 1, result: "0x38" });
+    return successFor(method);
+  });
+
+  const result = await performCall({ ...target, chain: "bnb-smart-chain" });
+  assert.equal(result.status, "returned");
+  assert.deepEqual([...requestedUrls].sort(), [...CHAINS["bnb-smart-chain"].rpcUrls].sort());
+  assert.equal(
+    describeResult(result, CHAINS["bnb-smart-chain"].name).message,
+    `passed: ${CHAINS["bnb-smart-chain"].rpcUrls.length} public BNB Smart Chain servers returned the same contract code and the same 1-byte result at block 256.`,
+  );
+
+  // An Ethereum endpoint answering for a BNB Smart Chain entry is rejected.
+  context.mock.method(globalThis, "fetch", async (
+    _input: RequestInfo | URL,
+    init?: RequestInit,
+  ) => successFor(requestMethod(init)));
+  assert.equal((await performCall({ ...target, chain: "bnb-smart-chain" })).status, "unreachable");
 });
 
 test("contract-supplied offchain URLs are never fetched", async (context) => {
