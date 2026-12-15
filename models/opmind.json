@@ -1,0 +1,61 @@
+{
+  "slug": "opmind",
+  "title": "OpMind",
+  "author": "opmindchat",
+  "releaseDate": "2026-12-13",
+  "chain": "bnb-smart-chain",
+  "address": "0xbEE4966cf3D09c5274D73A113d2006cD68bcD9b7",
+  "facts": [
+    [
+      "TYPE",
+      "decoder-only transformer language model: 3 layers, width 192, 6 attention heads"
+    ],
+    [
+      "SIZE",
+      "about 2.9 million parameters, 8,192-token vocabulary, answers written with 2,048 of those tokens"
+    ],
+    [
+      "STORAGE",
+      "bytecode of 135 data contracts, 3,300,608 bytes in total; int8 weights with one scale per 32 values"
+    ],
+    [
+      "TRAINING",
+      "pretrained off-chain, then fine-tuned on short answers to crypto and blockchain questions"
+    ],
+    [
+      "OUTPUT",
+      "an answer of up to 64 tokens, picked greedily and drawn into a 1000×1000 SVG"
+    ]
+  ],
+  "description": "OpMind is a small language model that answers questions about crypto and blockchains. Its weights are the bytecode of 135 data contracts on BNB Smart Chain, and the model runs inside the chain. The OpMind Answers collection stores 1,000 questions that people minted, but not their answers. Each time someone reads a token, the contract asks the model the question again. It then draws the answer into an SVG image. The same question always gets the same answer.",
+  "call": {
+    "calldata": "0xc87b56dd0000000000000000000000000000000000000000000000000000000000000001",
+    "note": "Choose a token. The contract asks OpMind the token’s question and draws the answer it gets back.",
+    "input": {
+      "kind": "uint",
+      "label": "TOKEN ID",
+      "example": "1",
+      "hint": "Enter a minted token ID from 1 to 1000. Token 1 asks “Who are you ?”.",
+      "word": 0,
+      "max": "1000"
+    }
+  },
+  "preview": {
+    "kind": "token-uri",
+    "note": "The model needs 270M to 415M gas for one answer. The site’s BNB Smart Chain servers give each call 550M gas."
+  },
+  "links": [
+    {
+      "label": "SITE",
+      "url": "https://opmind.chat"
+    },
+    {
+      "label": "ABOUT",
+      "url": "https://github.com/opmindchat/opmindchat"
+    },
+    {
+      "label": "CONTRACT",
+      "url": "https://bscscan.com/address/0xbEE4966cf3D09c5274D73A113d2006cD68bcD9b7"
+    }
+  ]
+}
