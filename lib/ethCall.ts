@@ -292,6 +292,7 @@ const SHAPE_NAMES: Record<ReturnFormat["kind"], string> = {
   "grayscale-image": "a grayscale image",
   "rgb-image": "an RGB image",
   fields: "the declared fields",
+  "int-array": "the expected integer array",
   logits: "token scores",
   words: "ABI words",
   perceptron: "perceptron weights",

@@ -1,3 +1,5 @@
+import type { DanKuContest } from "./danku";
+
 export type PreviewFieldType = "bool" | "uint8" | "uint256" | "int256";
 
 // The same format decodes examples and custom inputs.
@@ -8,6 +10,7 @@ export type OutputPreview =
       fields: { label: string; type: PreviewFieldType }[];
       note?: string;
     }
+  | { kind: "int-array"; labels: string[]; note?: string }
   | { kind: "logits"; topK: number; note?: string }
   | { kind: "words"; note?: string }
   | { kind: "svg"; note?: string }
@@ -58,6 +61,7 @@ export interface ModelEntry {
   };
   links: { label: string; url: string }[];
   preview?: OutputPreview;
+  danku?: DanKuContest;
 }
 
 export type CallTarget = Pick<

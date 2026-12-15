@@ -1,4 +1,5 @@
 import { describeResult, performCall, type CallResult } from "@/lib/ethCall";
+import { prepareSubmission } from "@/lib/danku";
 import { loadModels } from "@/lib/models";
 import {
   isChatTarget,
@@ -26,6 +27,17 @@ async function main() {
     }
     const primary = await performCall(entry);
     results.push({ slug: entry.slug, result: primary });
+
+    // Submission zero is the registered call, checked above.
+    if (entry.danku) {
+      for (const { id } of entry.danku.submissions.slice(1)) {
+        await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));
+        results.push({
+          slug: `${entry.slug} #${id}`,
+          result: await performCall(prepareSubmission(entry, entry.danku, id)),
+        });
+      }
+    }
 
     // A perceptron preview can name a second, playable call. Check that the
     // servers agree on it and that it is an HTML page. Its size can change.
