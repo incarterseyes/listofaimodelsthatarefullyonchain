@@ -19,6 +19,7 @@ Arweave, or a server doesn’t qualify.
 | Model | Author | Release date |
 | --- | --- | --- |
 | [DanKu Prototype](https://listofaimodelsthatarefullyonchain.com/#danku-prototype) | Algorithmia | [2018-02-15](https://evm.now/tx/0xd6547a1cf64df17c0d6abafb26a7c08e8d46bfcadddf4367e13c67f6eac0b41d) |
+| [DanKu Election](https://listofaimodelsthatarefullyonchain.com/#danku-election) | Algorithmia | [2018-02-20](https://evm.now/tx/0x941a87cc7522cb2ba43575c61921dd62a282b5a8536cbb6af7db7a738e6befe9) |
 | [陰XOR陽](https://listofaimodelsthatarefullyonchain.com/#xor-by-nahiko) | nahiko | [2021-08-09](https://evm.now/tx/0xc1f5fd6c92d47b9afc3301da35dabcd91d0958a10a1fe108e9a66c3ccf16b69b) |
 | [ARAGNATION](https://listofaimodelsthatarefullyonchain.com/#aragnation) | Devi Parikh and Abhishek Das | [2023-02-06](https://www.artblocks.io/collection/aragnation-by-devi-parikh-and-abhishek-das) |
 | [INCHAINPEPEGAN](https://listofaimodelsthatarefullyonchain.com/#inchainpepegan) | lifeonchain | [2023-02-27](https://evm.now/tx/0xb9f8fe4dc00c31b9422c1baa1539147e3af6d53d893b5ae1e0d12ec4e9ad1abb) |
