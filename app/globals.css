@@ -329,6 +329,7 @@ a:hover {
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-transform: uppercase;
   white-space: nowrap;
   font-size: 13.5px;
   font-weight: 500;
