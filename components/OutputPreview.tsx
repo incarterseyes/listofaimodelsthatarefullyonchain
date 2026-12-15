@@ -231,14 +231,33 @@ function HtmlPreview({
 export function OutputPreview({
   spec,
   decoded,
+  original,
   slug,
   address,
 }: {
   spec: OutputPreviewSpec;
   decoded: DecodedPreview;
+  original?: Extract<DecodedPreview, { kind: "image" }>;
   slug: string;
   address: `0x${string}`;
 }) {
+  if (original && decoded.kind === "image") {
+    return (
+      <div className="output-preview">
+        <div className="portrait-comparison">
+          {[original, decoded].map((image, index) => (
+            <figure key={index}>
+              <figcaption className="section-kicker preview-heading">
+                {index === 0 ? "Original" : "Upscaled"} <span>{image.width}×{image.height}</span>
+              </figcaption>
+              <ImagePreview decoded={image} />
+            </figure>
+          ))}
+        </div>
+        {spec.note && <p className="preview-note">{spec.note}</p>}
+      </div>
+    );
+  }
   const isPixelatedBitmap =
     decoded.kind === "figure" && BITMAP_DATA_URI.test(decoded.src);
 

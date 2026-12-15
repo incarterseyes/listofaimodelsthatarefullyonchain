@@ -6,9 +6,9 @@ export const UINT256_MAX = (1n << 256n) - 1n;
 export function parseUint(
   raw: string,
   max: bigint,
-  options: { allowHex?: boolean; noun?: string } = {},
+  options: { min?: bigint; allowHex?: boolean; noun?: string } = {},
 ): bigint {
-  const { allowHex = false, noun = "whole number" } = options;
+  const { min = 0n, allowHex = false, noun = "whole number" } = options;
   const value = raw.trim();
   const pattern = allowHex ? /^(?:[0-9]+|0x[0-9a-fA-F]+)$/ : /^[0-9]+$/;
   if (value.length > 78 || !pattern.test(value)) {
@@ -17,8 +17,8 @@ export function parseUint(
       : `Enter a ${noun}, using digits only.`);
   }
   const number = BigInt(value);
-  if (number > max || number > UINT256_MAX) {
-    throw new Error(`Enter a ${noun === "whole number" ? "value" : noun} from 0 to ${max}.`);
+  if (number < min || number > max || number > UINT256_MAX) {
+    throw new Error(`Enter a ${noun === "whole number" ? "value" : noun} from ${min} to ${max}.`);
   }
   return number;
 }
@@ -26,7 +26,7 @@ export function parseUint(
 function encodeInput(calldata: `0x${string}`, input: CallInput, raw: string): `0x${string}` {
   const selector = calldata.slice(0, 10);
   if (input.kind === "uint") {
-    const value = parseUint(raw, BigInt(input.max), { allowHex: input.allowHex });
+    const value = parseUint(raw, BigInt(input.max), { min: BigInt(input.min ?? "0"), allowHex: input.allowHex });
     const start = 10 + input.word * 64;
     if (start + 64 > calldata.length) throw new Error("The entry has an invalid input position.");
     return `${calldata.slice(0, start)}${abiWord(value)}${calldata.slice(start + 64)}` as `0x${string}`;
@@ -57,6 +57,13 @@ function encodeInput(calldata: `0x${string}`, input: CallInput, raw: string): `0
   if (tokens.length > input.maxItems) throw new Error(`Use at most ${input.maxItems} token IDs.`);
   const values = tokens.map((token) => parseUint(token, BigInt(input.maxValue)));
   return `${selector}${abiWord(32n)}${abiWord(BigInt(values.length))}${values.map(abiWord).join("")}` as `0x${string}`;
+}
+
+// Both contracts implement pixels(uint256). Reuse the encoded ID even for custom inputs.
+export function prepareOriginal(target: PreparedCallTarget): PreparedCallTarget | undefined {
+  if (target.preview?.kind !== "rgb-image" || !target.preview.original) return;
+  const { address, width, height } = target.preview.original;
+  return { ...target, address, preview: { kind: "rgb-image", width, height } };
 }
 
 export function prepareCall(target: CallTarget, raw: string): PreparedCallTarget {

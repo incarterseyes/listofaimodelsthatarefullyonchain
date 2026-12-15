@@ -1,0 +1,44 @@
+{
+  "slug": "neuralady-upscaler",
+  "title": "Neuralady Upscaler",
+  "author": "Copylefted",
+  "releaseDate": "2026-12-15",
+  "address": "0x370B3B7997da75985bd1Fb5805489BaB40759151",
+  "facts": [
+    ["TYPE", "image upscaler with five convolutional layers"],
+    ["SIZE", "13,248 signed 8-bit weights"],
+    ["STORAGE", "two data contracts hold 14,544 bytes of weights, biases and scaling data"],
+    ["TRAINING", "trained offchain on pairs of small and large images of 10,000 Miladys, according to Copylefted"],
+    ["OUTPUT", "a 128×128 color portrait (49,152 RGB bytes)"]
+  ],
+  "description": "Neuralady Upscaler redraws a Neuralady portrait at four times its original width and height. It reads the 32×32 portrait from the token and its weights from two contracts on Ethereum. The network predicts details such as the curve of an eye or the edge of a strand of hair. It adds those details to a smooth enlargement of the portrait. The whole process runs inside Ethereum and leaves the original untouched.",
+  "call": {
+    "calldata": "0x8da7f23200000000000000000000000000000000000000000000000000000000000001cb",
+    "note": "Compare the original portrait with the upscaler’s version at the same display size.",
+    "input": {
+      "kind": "uint",
+      "word": 0,
+      "min": "1",
+      "max": "1024",
+      "label": "Neuralady token ID",
+      "example": "459",
+      "hint": "Enter a token ID from 1 to 1024."
+    }
+  },
+  "links": [
+    { "label": "SITE", "url": "https://neuralady.copylefted.com/" },
+    { "label": "ABOUT", "url": "https://neuralady.copylefted.com/upscaler" },
+    { "label": "CONTRACT", "url": "https://evm.now/address/0x370B3B7997da75985bd1Fb5805489BaB40759151" }
+  ],
+  "preview": {
+    "kind": "rgb-image",
+    "width": 128,
+    "height": 128,
+    "original": {
+      "model": "neuralady",
+      "address": "0x11239f611346620Aa7404a665E8fc264A79fEE51",
+      "width": 32,
+      "height": 32
+    }
+  }
+}

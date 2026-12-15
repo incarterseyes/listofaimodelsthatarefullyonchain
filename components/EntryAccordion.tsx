@@ -7,9 +7,11 @@ import { CallContractButton } from "./CallContractButton";
 export function EntryAccordion({
   entry,
   index,
+  related = [],
 }: {
   entry: ModelEntry;
   index: number;
+  related?: ModelEntry[];
 }) {
   const year = entry.releaseDate.slice(0, 4);
   const { slug, address, call, preview } = entry;
@@ -57,6 +59,11 @@ export function EntryAccordion({
                 <span className="link-arrow" aria-hidden="true">
                   ↗
                 </span>
+              </a>
+            ))}
+            {related.map(model => (
+              <a key={model.slug} href={`#${model.slug}`} className="entry-link">
+                Try {model.title} <span aria-hidden="true">→</span>
               </a>
             ))}
           </div>

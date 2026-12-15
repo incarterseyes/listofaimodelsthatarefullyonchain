@@ -1,4 +1,5 @@
 import { describeResult, performCall, type CallResult } from "@/lib/ethCall";
+import { prepareOriginal } from "@/lib/callInput";
 import { prepareSubmission } from "@/lib/danku";
 import { loadModels } from "@/lib/models";
 import {
@@ -27,6 +28,12 @@ async function main() {
     }
     const primary = await performCall(entry);
     results.push({ slug: entry.slug, result: primary });
+
+    const original = prepareOriginal(entry);
+    if (original) {
+      await new Promise((resolve) => setTimeout(resolve, INTER_ENTRY_DELAY_MS));
+      results.push({ slug: `${entry.slug} (original)`, result: await performCall(original) });
+    }
 
     // Submission zero is the registered call, checked above.
     if (entry.danku) {

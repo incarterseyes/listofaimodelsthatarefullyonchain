@@ -130,9 +130,24 @@
         {
           "type": "object",
           "required": ["kind", "width", "height"],
+          "dependentSchemas": {
+            "original": { "properties": { "kind": { "const": "rgb-image" } } }
+          },
           "additionalProperties": false,
           "properties": {
             "kind": { "enum": ["grayscale-image", "rgb-image"] },
+            "original": {
+              "description": "The source model and the contract that returns its original RGB pixels for the same calldata.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["model", "address", "width", "height"],
+              "properties": {
+                "model": { "$ref": "#/properties/slug" },
+                "address": { "$ref": "#/properties/address" },
+                "width": { "type": "integer", "minimum": 1, "maximum": 256 },
+                "height": { "type": "integer", "minimum": 1, "maximum": 256 }
+              }
+            },
             "width": { "type": "integer", "minimum": 1, "maximum": 256 },
             "height": { "type": "integer", "minimum": 1, "maximum": 256 },
             "note": { "$ref": "#/$defs/previewNote" }
@@ -266,6 +281,7 @@
           "properties": {
             "kind": { "const": "uint" },
             "word": { "type": "integer", "minimum": 0, "maximum": 10 },
+            "min": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,77})$", "default": "0" },
             "max": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,77})$" },
             "allowHex": { "type": "boolean" }
           }

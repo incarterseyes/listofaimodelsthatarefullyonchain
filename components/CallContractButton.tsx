@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { CallResult } from "@/lib/ethCall";
 import { actionLabel, runError } from "@/lib/runMessages";
-import { prepareCall } from "@/lib/callInput";
+import { prepareCall, prepareOriginal } from "@/lib/callInput";
 import { inspectChatEvmPrompt } from "@/lib/chatevmTokenizer";
 import {
   isChatTarget,
@@ -19,14 +19,15 @@ import { trackRun } from "./RegistryAnalytics";
 
 type ChatMode = "token" | "chat";
 
+type RunDetails = {
+  original?: CallResult;
+  match?: { ok: boolean; text: string };
+};
+
 type UiState =
   | { phase: "idle" }
   | { phase: "running"; status: string }
-  | {
-      phase: "done";
-      result: CallResult;
-      match?: { ok: boolean; text: string };
-    };
+  | ({ phase: "done"; result: CallResult } & RunDetails);
 
 async function runEthCall(prepared: PreparedCallTarget): Promise<CallResult> {
   try {
@@ -80,9 +81,9 @@ export function CallContractButton({ target }: { target: CallTarget }) {
   }
 
   async function run() {
-    // A token replay reads the stored exchange first. Count the whole action once.
-    function finish(result: CallResult, match?: { ok: boolean; text: string }) {
-      setState({ phase: "done", result, match });
+    // A comparison or chat replay can make two calls. Count the action once.
+    function finish(result: CallResult, extra?: RunDetails) {
+      setState({ phase: "done", result, ...extra });
       trackRun(target.slug, result.status);
     }
 
@@ -102,7 +103,14 @@ export function CallContractButton({ target }: { target: CallTarget }) {
       }
       setInputError(null);
       setState({ phase: "running", status: chatTarget ? "Waiting for a reply…" : "Loading…" });
-      finish(await runEthCall(prepared));
+      const result = await runEthCall(prepared);
+      const original = prepareOriginal(prepared);
+      if (result.status === "returned" && original) {
+        setState({ phase: "running", status: "Reading the original portrait…" });
+        finish(result, { original: await runEthCall(original) });
+      } else {
+        finish(result);
+      }
       return;
     }
 
@@ -136,10 +144,11 @@ export function CallContractButton({ target }: { target: CallTarget }) {
         ? { ok: true, text: `This matches the reply saved on token ${tokenLabel}.` }
         : { ok: false, text: `Token ${tokenLabel} originally replied “${stored.reply}”.` };
     }
-    finish(result, match);
+    finish(result, { match });
   }
 
   const result = state.phase === "done" ? state.result : null;
+  const original = state.phase === "done" ? state.original : null;
   const inputMode =
     (chatTarget && mode === "token") ||
     (target.call.input?.kind === "uint" && !target.call.input.allowHex)
@@ -303,6 +312,9 @@ export function CallContractButton({ target }: { target: CallTarget }) {
         {result && (result.status === "returned"
           ? <span className="sr-only">Result ready.</span>
           : <p className="call-status call-status-failed">{runError(result)}</p>)}
+        {original && original.status !== "returned" && (
+          <p className="call-status call-status-failed">Original portrait unavailable. {runError(original)}</p>
+        )}
         {state.phase === "done" && state.match && (
           <p className={state.match.ok ? "call-status call-status-passed" : "call-status call-status-failed"}>
             {state.match.text}
@@ -315,6 +327,7 @@ export function CallContractButton({ target }: { target: CallTarget }) {
           <OutputPreview
             spec={target.preview}
             decoded={result.decoded}
+            original={original?.status === "returned" && original.decoded?.kind === "image" ? original.decoded : undefined}
             slug={target.slug}
             address={target.address}
           />
