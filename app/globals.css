@@ -750,6 +750,27 @@ a:hover {
   background: #000;
 }
 
+.portrait-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 528px;
+}
+
+.portrait-comparison figure {
+  margin: 0;
+}
+
+.portrait-comparison figcaption span {
+  display: block;
+  color: var(--text-secondary);
+  letter-spacing: normal;
+}
+
+.portrait-comparison .preview-canvas {
+  width: 100%;
+}
+
 .preview-image {
   display: block;
   width: min(320px, 100%);

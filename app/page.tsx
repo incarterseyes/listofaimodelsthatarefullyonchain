@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { loadModels } from "@/lib/models";
+import { loadModels, relatedModels } from "@/lib/models";
 import { Card } from "@/components/Card";
 import { SimpleTable } from "@/components/SimpleTable";
 import { EntryAccordion } from "@/components/EntryAccordion";
@@ -112,7 +112,12 @@ export default function Page() {
             <span className="col-year">YEAR</span>
           </div>
           {models.map((model, index) => (
-            <EntryAccordion key={model.slug} entry={model} index={index + 1} />
+            <EntryAccordion
+              key={model.slug}
+              entry={model}
+              index={index + 1}
+              related={relatedModels(model, models)}
+            />
           ))}
           <p className="catalog-footnote">
             Your browser sends inputs to public Ethereum servers. Please leave

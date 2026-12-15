@@ -4,7 +4,14 @@ export type PreviewFieldType = "bool" | "uint8" | "uint256" | "int256";
 
 // The same format decodes examples and custom inputs.
 export type OutputPreview =
-  | { kind: "grayscale-image" | "rgb-image"; width: number; height: number; note?: string }
+  | { kind: "grayscale-image"; width: number; height: number; note?: string }
+  | {
+      kind: "rgb-image";
+      width: number;
+      height: number;
+      note?: string;
+      original?: { model: string; address: `0x${string}`; width: number; height: number };
+    }
   | {
       kind: "fields";
       fields: { label: string; type: PreviewFieldType }[];
@@ -32,7 +39,7 @@ export type ReturnFormat = OutputPreview | { kind: "chat-exchange" };
 
 type InputDetails = { label: string; example: string; hint: string };
 export type CallInput = InputDetails & (
-  | { kind: "uint"; word: number; max: string; allowHex?: boolean }
+  | { kind: "uint"; word: number; min?: string; max: string; allowHex?: boolean }
   | { kind: "text"; maxBytes: number; maxWords: number; pattern: string; patternMessage: string }
   | { kind: "uint-array"; maxValue: number; maxItems: number }
   | {

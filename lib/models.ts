@@ -218,6 +218,14 @@ export function parseModelEntry(
   return entry;
 }
 
+function originalModel(entry: ModelEntry) {
+  return entry.preview?.kind === "rgb-image" ? entry.preview.original?.model : undefined;
+}
+
+export function relatedModels(entry: ModelEntry, entries: ModelEntry[]) {
+  return entries.filter(other => other.slug === originalModel(entry) || originalModel(other) === entry.slug);
+}
+
 // For build time only. Load and validate the registry before the page uses it.
 export function loadModels(root = process.cwd()): ModelEntry[] {
   const dir = path.join(root, "models");
@@ -243,6 +251,13 @@ export function loadModels(root = process.cwd()): ModelEntry[] {
       throw new Error(`duplicate slug: ${entry.slug}`);
     }
     slugs.add(entry.slug);
+  }
+
+  for (const entry of entries) {
+    const original = originalModel(entry);
+    if (original && (original === entry.slug || !slugs.has(original))) {
+      throw new Error(`${entry.slug}: original model must name another registry entry`);
+    }
   }
 
   return entries.sort(
