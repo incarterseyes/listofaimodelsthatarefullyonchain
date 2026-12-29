@@ -1,0 +1,37 @@
+{
+  "slug": "fortune",
+  "title": "Fortune",
+  "author": "Copylefted",
+  "releaseDate": "2026-12-29",
+  "address": "0xD14e72f9eF0c8AbaFf3c202A2507cE3f4c78755F",
+  "facts": [
+    ["TYPE", "word-level language model with one recurrent layer (GRU)"],
+    ["SIZE", "371,968 signed 8-bit weights over 2,500 words and punctuation marks"],
+    ["STORAGE", "21 data contracts hold 422,533 bytes of weights, word tables, scaling data and the word list"],
+    ["TRAINING", "trained offchain on short fortune-cookie messages"],
+    ["OUTPUT", "a fortune of up to 18 words, drawn on a 144×144 cookie picture with six lucky numbers"]
+  ],
+  "description": "Fortune writes the message inside a fortune cookie. When the owner opens a cookie, the contract stores a random number. A small language model then writes the fortune one word at a time, using that number for its choices. The model reads its weights from 21 contracts on Ethereum. The contract never stores the words. Each time someone reads the token, the model writes the same fortune again inside Ethereum and the contract draws it on the cookie’s slip.",
+  "call": {
+    "calldata": "0xc87b56dd0000000000000000000000000000000000000000000000000000000000000015",
+    "note": "Choose a cookie to see its picture. An opened cookie shows its fortune and lucky numbers.",
+    "input": {
+      "kind": "uint",
+      "label": "TOKEN ID",
+      "example": "21",
+      "hint": "Enter the ID of a minted cookie, from 1 to 8,888. A closed cookie has no fortune yet.",
+      "word": 0,
+      "min": "1",
+      "max": "8888"
+    }
+  },
+  "preview": {
+    "kind": "token-uri",
+    "note": "The model writes the fortune again inside Ethereum on every read."
+  },
+  "links": [
+    { "label": "SITE", "url": "https://fortune.copylefted.com/" },
+    { "label": "ABOUT", "url": "https://fortune.copylefted.com/about" },
+    { "label": "CONTRACT", "url": "https://evm.now/address/0xD14e72f9eF0c8AbaFf3c202A2507cE3f4c78755F" }
+  ]
+}
